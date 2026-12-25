@@ -5,6 +5,7 @@ export const PROVIDERS = [
   { id: 'PR-04', name: 'Demo Provider D', department: 'General Services', initials: 'D' },
 ];
 export const KINDS = ['Initial visit', 'Follow-up', 'Routine visit', 'Administrative visit'];
+export const READINESS = ['Available', 'Turnover', 'Maintenance'];
 export const STATUSES = ['Scheduled', 'Checked in', 'Completed', 'Cancelled'];
 export const BEDS = [
   ...Array.from({length: 6}, (_, i) => ({id: 'A-' + (i+1), ward: 'Ward A'})),
@@ -44,7 +45,12 @@ export function seed() {
   }));
   return {version: VERSION, nextPatient: 1009, nextAppointment: 1010, patients, appointments,
     assignments: {'A-1': patients[0].id, 'A-2': patients[1].id, 'A-3': patients[2].id,
-      'B-1': patients[3].id, 'B-3': patients[4].id, 'C-1': patients[5].id}};
+      'B-1': patients[3].id, 'B-3': patients[4].id, 'C-1': patients[5].id},
+    readiness: {'B-6':'Maintenance','C-4':'Turnover'},
+    bedLog: [
+      {bedId:'B-6',action:'Maintenance',date:plusDays(-1),time:'12:00'},
+      {bedId:'C-4',action:'Turnover',date:plusDays(0),time:'08:15'}
+    ]};
 }
 const copy = state => JSON.parse(JSON.stringify(state));
 const clean = value => String(value ?? '').trim();
@@ -55,7 +61,15 @@ export function loadState(storage) {
     const state = JSON.parse(storage.getItem('wardline-demo-v1') || 'null');
     if (state?.version === VERSION && Array.isArray(state.patients) &&
         Array.isArray(state.appointments) && state.assignments && Number.isInteger(state.nextPatient) &&
-        Number.isInteger(state.nextAppointment)) return state;
+        Number.isInteger(state.nextAppointment)) {
+      // Old version-one records contain no readiness/history; preserve existing data.
+      if(state.readiness===undefined) state.readiness={};
+      if(state.bedLog===undefined) state.bedLog=[];
+      requireValue(state.readiness && typeof state.readiness==='object' && !Array.isArray(state.readiness) &&
+        Object.entries(state.readiness).every(([id,status])=>BEDS.some(b=>b.id===id)&&READINESS.includes(status)&&!state.assignments[id]), 'Invalid readiness data.');
+      requireValue(Array.isArray(state.bedLog) && state.bedLog.every(r=>r && BEDS.some(b=>b.id===r.bedId)&&['Assigned','Released',...READINESS].includes(r.action)&&validDate(r.date)&&validTime(r.time)), 'Invalid bed history.');
+      return state;
+    }
   } catch { /* fallback for unavailable or invalid storage */ }
   return seed();
 }
@@ -114,11 +128,52 @@ export function assignBed(state, bedId, patientId) {
   requireValue(state.patients.some(p=>p.id===patientId), 'Choose a demo patient.');
   requireValue(!state.assignments[bedId], 'This bed is already occupied.');
   requireValue(!Object.values(state.assignments).includes(patientId), 'This demo patient already has a bed.');
-  const next=copy(state); next.assignments[bedId]=patientId; return next;
+  requireValue(bedStatus(state,bedId)==='Available', 'This demo bed is not ready for assignment.');
+  const next=copy(state); next.assignments[bedId]=patientId; next.readiness ??= {}; delete next.readiness[bedId]; addBedLog(next,bedId,'Assigned'); return next;
 }
 export function releaseBed(state, bedId) {
   requireValue(BEDS.some(b=>b.id===bedId) && state.assignments[bedId], 'This bed has no current assignment.');
-  const next=copy(state); delete next.assignments[bedId]; return next;
+  const next=copy(state); delete next.assignments[bedId];
+  next.readiness ??= {}; next.readiness[bedId]='Turnover'; addBedLog(next,bedId,'Released'); return next;
+}
+export function bedStatus(state,bedId) {
+  requireValue(BEDS.some(b=>b.id===bedId), 'Unknown demo bed.');
+  return state.assignments[bedId]?'Occupied':(state.readiness?.[bedId]||'Available');
+}
+function addBedLog(state,bedId,action,date=new Date()) {
+  state.bedLog ??= [];
+  state.bedLog.push({bedId,action,date:localDate(date),time:String(date.getHours()).padStart(2,'0')+':'+String(date.getMinutes()).padStart(2,'0')});
+}
+export function setReadiness(state,bedId,status) {
+  requireValue(BEDS.some(b=>b.id===bedId),'Unknown demo bed.');
+  requireValue(!state.assignments[bedId],'Release this occupied demo bed first.');
+  requireValue(READINESS.includes(status),'Choose a valid readiness status.');
+  const next=copy(state);
+  next.readiness ??= {};
+  if(bedStatus(next,bedId)===status) return next;
+  if(status==='Available') delete next.readiness[bedId]; else next.readiness[bedId]=status;
+  addBedLog(next,bedId,status);return next;
+}
+export function wardReport(state) {
+  return [...new Set(BEDS.map(b=>b.ward))].map(ward=>{
+    const beds=BEDS.filter(b=>b.ward===ward);const count=status=>beds.filter(b=>bedStatus(state,b.id)===status).length;
+    return {ward,total:beds.length,occupied:count('Occupied'),available:count('Available'),turnover:count('Turnover'),maintenance:count('Maintenance')};
+  });
+}
+export function providerReport(state,date) {
+  requireValue(validDate(date),'Choose a valid report date.');
+  return PROVIDERS.map(p=>{
+    const visits=state.appointments.filter(a=>a.providerId===p.id&&a.date===date);
+    const count=status=>visits.filter(a=>a.status===status).length;
+    return {provider:p.name,department:p.department,scheduled:count('Scheduled'),checkedIn:count('Checked in'),completed:count('Completed'),cancelled:count('Cancelled'),booked:visits.filter(a=>a.status!=='Cancelled').length};
+  });
+}
+export function filterBedLog(state,filters={}) {
+  return (state.bedLog||[]).filter(r=>(!filters.bedId||r.bedId===filters.bedId)&&(!filters.date||r.date===filters.date)).slice().reverse();
+}
+export function toCsv(headers,rows) {
+  const cell=value=>{let text=String(value??'');if (/^[\s]*[=+@-]/.test(text)||/^[\t\r\n]/.test(text)) text="'"+text;return '"'+text.replace(/"/g,'""')+'"';};
+  return [headers,...rows].map(r=>r.map(cell).join(',')).join('\r\n')+'\r\n';
 }
 export function metrics(state, today=localDate()) {
   const appointments = state.appointments.filter(a=>a.date===today);

@@ -1,18 +1,29 @@
 # Wardline — Hospital Management System
 
+![Wardline logo](logo.svg)
+
 A responsive, open-source **fictional hospital administration demo** that runs on GitHub Pages. Wardline demonstrates operational workflows using a static HTML/CSS/JavaScript application, without a backend, account system or external dependencies.
 
 > **Demo only.** Do not enter real patient information, clinical details, medical decisions or personal data. This is not a medical device, electronic health record, scheduling service for a real hospital, or production system.
 
-## Explore the workflows
+## Ten core workflows
 
-| View | Features |
+Ten numbered controls on the overview launch working dialogs or grouped views.
+
+| # | Workflow |
 |---|---|
-| Overview | Current-day appointment totals, status counts, bed occupancy, provider summary |
-| Patients | Create, edit, search and remove fictional patient labels; prevent removal while appointments or bed assignments refer to a patient |
-| Appointments | Create, edit, delete, filter and change visit status; validate dates, 30-minute slots, and patient/provider conflicts |
-| Bed management | Assign and release synthetic patients in three fictional wards; prevent duplicate assignments |
-| Reset | Restore the original synthetic sample dataset |
+| 1 | Add a fictional patient label and administrative department. |
+| 2 | Search and edit directory records. |
+| 3 | Delete an unused patient label (blocked while appointments or beds reference it). |
+| 4 | Book a fictional appointment. |
+| 5 | Filter and reschedule 30-minute demo appointments; conflicting patient/provider slots are rejected. |
+| 6 | Change administrative appointment status: scheduled, checked in, completed or cancelled. |
+| 7 | Assign an available fictional bed, or release an occupied bed to turnover. |
+| 8 | Change unoccupied bed readiness: Available, Turnover or Maintenance; non-available beds cannot be assigned. |
+| 9 | Filter local bed-event history by bed or calendar date and export matching CSV. |
+| 10 | View provider appointment counts by date and current ward readiness, and export aggregate CSVs. |
+
+Supporting features include dashboard counts, current-day schedule, ward occupancy, provider summary, appointment deletion, duplicate assignment checks, confirmation dialogs and demo reset. Only demo administrative labels are accepted; no clinical care information is stored.
 
 ### Start locally
 
@@ -55,18 +66,18 @@ flowchart LR
 - `model.js` — immutable state transitions, input validation, conflict detection, metrics and demo seed.
 - `tests/model.test.js` — Node.js tests for operations, validation and local persistence.
 
-This app stores demo changes in browser localStorage only. Different browsers or devices do not share changes. It has no network requests for patient records, no backend authentication or medical authorization, and no audit trail. The application does **not** encrypt this local data. If storage is disabled, it works in-memory until reload. Reset replaces the demo records.
+This app stores demo changes in browser localStorage only. Different browsers or devices do not share changes. It has no network requests for patient records, no backend authentication or medical authorization, and no trusted audit trail. The bed history is a local, mutable demo event log with bed IDs, event statuses and timestamps only. Existing v1 records migrate without inventing historical events. The application does **not** encrypt this local data. If storage is disabled, it works in-memory until reload. Reset replaces the demo records.
 
-Appointments are simplified 30-minute slots. Cancelled appointments do not reserve time; completed visits remain part of the schedule's administrative history. No clinical records, real staff, medications, billing, diagnosis or clinical advice are included.
+Appointments are simplified 30-minute slots. Cancelled appointments do not reserve time; completed visits remain part of the schedule's administrative history. The readiness flag is fictional and does not attest to hygiene, staffing or real-world safety. Reports are appointment counts and current ward readiness snapshots, not medical capacity judgments. No clinical records, real staff, medications, billing, diagnosis or clinical advice are included.
 
 ## Contribute
 
-Fork the repository, run the tests, and suggest or implement a self-contained feature. See the [contribution guide](CONTRIBUTING.md). Good starter issues:
+Fork the repository, run the tests, and suggest or implement a self-contained feature. Join the [feature invitation in GitHub Discussions](https://github.com/Vikram-Pagadala/hospital-management-system/discussions/6) for feedback and ideas; report reproducible bugs via GitHub Issues. See the [contribution guide](CONTRIBUTING.md). Possible roadmap topics, not newly seeded issues, include:
 
-- Add an accessible printable appointment schedule, excluding unnecessary identifiers.
-- Add a configurable demo appointment duration and overlap validation tests.
-- Add an accessible weekly summary chart of fictional visit statuses.
-- Add synthetic data export and reversible backup validation (without introducing any upload of real information).
-- Add an automated browser keyboard-navigation and mobile-layout test.
+- Accessible printable summaries excluding unnecessary identifiers.
+- Configurable fictional appointment durations with stronger overlap tests.
+- Weekly visual summaries of demo appointment statuses.
+- Reversible backup validation restricted to synthetic records.
+- Automated browser keyboard-navigation and mobile-layout tests.
 
 MIT licensed. See [LICENSE](LICENSE).
