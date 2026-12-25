@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 // Minimal DOM contract smoke check. This exercises real app.js rendering and
 // navigation; it does not substitute for a real-browser interaction test.
-test('application entry module renders all four views',async()=>{
+test('application entry module renders all six views and ten workflow shortcuts',async()=>{
  const elements=new Map();
  function element(id) {
   if(!elements.has(id)) elements.set(id,{dataset:{},setAttribute(){},removeAttribute(){},
@@ -17,7 +17,8 @@ test('application entry module renders all four views',async()=>{
  try {
   await import('../app.js');
   assert.match(element('content').innerHTML,/Ward occupancy/);
-  for(const [hash,pattern] of [['#patients',/Demo Patient 01/],['#appointments',/Schedule/],['#beds',/Bed management/]]) {
+  assert.equal((element('content').innerHTML.match(/class="workflow"/g)||[]).length,10);
+  for(const [hash,pattern] of [['#patients',/Demo Patient 01/],['#appointments',/Schedule/],['#beds',/Bed management/],['#operations',/Bed event log/],['#reports',/Provider visit report/]]) {
    location.hash=hash;events.hashchange();assert.match(element('content').innerHTML,pattern);
   }
  } finally {

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import {seed, metrics, savePatient, deletePatient, saveAppointment, deleteAppointment, assignBed, releaseBed, loadState, persist, localDate} from '../model.js';
+import {seed, metrics, savePatient, deletePatient, saveAppointment, deleteAppointment, assignBed, releaseBed, loadState, persist, localDate, bedStatus, setReadiness, wardReport, providerReport, filterBedLog, toCsv} from '../model.js';
 test('seed is fictional and has valid references',()=>{
   const s=seed(); assert.equal(s.version,1);assert.equal(s.patients.length,8);
   assert.ok(s.patients.every(p=>p.label.startsWith('Demo Patient ')));
@@ -46,4 +46,40 @@ test('local persistence, corrupt storage, and disabled storage',()=>{
   assert.equal(persist(s,store),true); assert.deepEqual(loadState(store),s);
   assert.equal(loadState({getItem:()=>'{'}).patients.length,8);
   assert.equal(persist(s,{setItem:()=>{throw Error('not available')}}),false);
+});
+
+test('release sets turnover, readiness blocks assignment, and occupied beds cannot be edited',()=>{
+  let s=seed();
+  assert.equal(bedStatus(s,'A-1'),'Occupied');
+  assert.throws(()=>setReadiness(s,'A-1','Maintenance'),/Release/);
+  assert.throws(()=>assignBed(s,'B-6','PT-1007'),/not ready/);
+  s=releaseBed(s,'A-1');assert.equal(bedStatus(s,'A-1'),'Turnover');
+  assert.throws(()=>assignBed(s,'A-1','PT-1007'),/not ready/);
+  s=setReadiness(s,'A-1','Available');s=assignBed(s,'A-1','PT-1007');
+  assert.equal(bedStatus(s,'A-1'),'Occupied');assert.equal(s.readiness['A-1'],undefined);
+  assert.throws(()=>setReadiness(s,'A-4','Other'),/valid readiness/);
+  assert.deepEqual(filterBedLog(s,{bedId:'A-1'}).map(r=>r.action),['Assigned','Available','Released']);
+  assert.ok(filterBedLog(s).every(r=>!Object.hasOwn(r,'patientId')));
+});
+test('ward report reconciles total beds and provider report matches visit statuses by date',()=>{
+  const s=seed();const ward=wardReport(s);
+  assert.equal(ward.reduce((n,r)=>n+r.total,0),16);
+  assert.equal(ward.reduce((n,r)=>n+r.occupied,0),6);
+  assert.equal(ward.reduce((n,r)=>n+r.turnover+r.maintenance,0),2);
+  for(const r of ward)assert.equal(r.total,r.occupied+r.available+r.turnover+r.maintenance);
+  const p=providerReport(s,localDate());
+  assert.equal(p.reduce((n,r)=>n+r.booked,0),5);
+  assert.equal(p.reduce((n,r)=>n+r.checkedIn,0),1);
+  assert.throws(()=>providerReport(s,'2026-02-31'),/valid report date/);
+});
+test('legacy state adds empty history/readiness without inventing past events',()=>{
+  const old=seed();delete old.readiness;delete old.bedLog;
+  const loaded=loadState({getItem:()=>JSON.stringify(old)});
+  assert.deepEqual(loaded.patients,old.patients);assert.deepEqual(loaded.assignments,old.assignments);
+  assert.deepEqual(loaded.bedLog,[]);assert.deepEqual(loaded.readiness,{});
+  assert.equal(bedStatus(loaded,'B-6'),'Available');
+});
+test('repeat readiness updates do not duplicate events and CSV is spreadsheet safe',()=>{
+  let s=seed();const length=s.bedLog.length;s=setReadiness(s,'B-6','Maintenance');assert.equal(s.bedLog.length,length);
+  const csv=toCsv(["Name","Value"],[["a,b",'say "yes"'],["formula","=NOW()"]]); assert.equal(csv.split("\r\n")[0],'"Name","Value"'); assert.equal(csv.split("\r\n")[1],'"a,b","say ""yes"""'); assert.equal(csv.split("\r\n")[2], '"formula","'+String.fromCharCode(39)+'=NOW()"');
 });
