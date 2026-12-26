@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {seed, metrics, savePatient, deletePatient, saveAppointment, deleteAppointment, assignBed, releaseBed, loadState, persist, localDate, bedStatus, setReadiness, wardReport, providerReport, filterBedLog, toCsv} from '../model.js';
-test('seed is fictional and has valid references',()=>{
+test('seed uses sample records and has valid references',()=>{
   const s=seed(); assert.equal(s.version,1);assert.equal(s.patients.length,8);
   assert.ok(s.patients.every(p=>p.label.startsWith('Demo Patient ')));
   assert.ok(s.appointments.every(a=>s.patients.some(p=>p.id===a.patientId)));
@@ -9,7 +9,7 @@ test('seed is fictional and has valid references',()=>{
 });
 test('directory create, edit, delete and labels',()=>{
   let s=seed(); const start=s.patients.length;
-  assert.throws(()=>savePatient(s,{label:'Actual name',department:'General Services'}),/fictional label/);
+  assert.throws(()=>savePatient(s,{label:'Actual name',department:'General Services'}),/sample label/);
   s=savePatient(s,{label:'Demo Patient X',department:'General Services'});
   const newPatient=s.patients.at(-1); assert.equal(s.patients.length,start+1);
   s=savePatient(s,{label:'Demo Patient Y',department:'Outpatient Services'},newPatient.id);
