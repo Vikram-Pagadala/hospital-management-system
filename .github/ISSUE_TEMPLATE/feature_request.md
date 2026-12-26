@@ -10,4 +10,4 @@ labels: enhancement
 
 **Suggested approach and acceptance criteria**
 
-Please keep suggestions fictional-data only and compatible with GitHub Pages. No clinical decision systems.
+Please keep suggestions sample-data only and compatible with GitHub Pages. No clinical decision systems.
