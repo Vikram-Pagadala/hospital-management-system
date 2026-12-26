@@ -80,7 +80,7 @@ export function persist(state, storage) {
 export function savePatient(state, input, id = null) {
   const next = copy(state);
   const label = clean(input.label);
-  requireValue(/^Demo Patient [A-Za-z0-9 -]{1,35}$/.test(label), 'Use a fictional label starting with "Demo Patient ".');
+  requireValue(/^Demo Patient [A-Za-z0-9 -]{1,35}$/.test(label), 'Use a sample label starting with "Demo Patient ".');
   requireValue(DEPARTMENTS.includes(input.department), 'Select a demo department.');
   requireValue(!next.patients.some(p => p.label.toLowerCase() === label.toLowerCase() && p.id !== id), 'A patient with that demo label already exists.');
   if (id) requireValue(next.patients.some(p => p.id === id), 'Unknown patient.');

@@ -31,24 +31,42 @@ function wardProgress(ward) {
 }
 function workflowPanel(){
   const actions=[
-    ['01','Add fictional patient','newPatient'],['02','Search & edit directory','#patients'],
+    ['01','Add sample patient','newPatient'],['02','Search & edit directory','#patients'],
     ['03','Delete unused patient','#patients'],['04','Book appointment','newAppointment'],
     ['05','Filter & reschedule visits','#appointments'],['06','Check in / complete / cancel','#appointments'],
     ['07','Assign / release a bed','#beds'],['08','Manage bed readiness','#beds'],
     ['09','Review bed history','#operations'],['10','Report & export operations','#reports']
   ];
-  return '<article class="panel workflows"><div class="panel-header"><div><h2>10 core workflows</h2><p>Fictional administrative actions, grouped in their working views.</p></div></div><div class="workflow-grid">'+actions.map(([number,label,target])=>{
+  return '<article class="panel workflows"><div class="panel-header"><div><h2>10 core workflows</h2><p>Administrative actions, grouped in their working views.</p></div></div><div class="workflow-grid">'+actions.map(([number,label,target])=>{
     const body='<span>'+number+'</span>'+escape(label);
     return target.startsWith('#')?'<a class="workflow" href="'+target+'">'+body+'</a>':'<button class="workflow" data-action="'+target+'">'+body+'</button>';
   }).join('')+'</div></article>';
 }
+function overviewChart(title,caption,rows,max) {
+  return '<article class="panel overview-chart"><div class="panel-header"><div><h2>'+escape(title)+'</h2><p>'+escape(caption)+'</p></div></div><div class="panel-body">'+rows.map(([label,value,color])=>'<div class="chart-row"><div class="chart-label"><span>'+escape(label)+'</span><strong>'+escape(value)+'</strong></div><div class="chart-track" aria-hidden="true"><span class="chart-fill '+escape(color)+'" style="width:'+(max?Math.min(100,Math.max(0,100*value/max)):0)+'%"></span></div></div>').join('')+'</div></article>';
+}
+function overviewCharts(){
+ const visits=state.appointments.filter(a=>a.date===today()),wards=wardReport(state);
+ const readiness=['available','occupied','turnover','maintenance'];
+ const readinessLabels=['Available','Occupied','Turnover','Maintenance'];
+ const statusChart=overviewChart('Today’s appointment status','Administrative counts by current visit status.',STATUSES.map((x,i)=>[x,visits.filter(a=>a.status===x).length,['teal','blue','gold','slate'][i%4]]),visits.length);
+ const wardChart=overviewChart('Occupied beds by ward','Assigned demo beds; not medical occupancy advice.',wards.map(x=>[x.ward,x.occupied,'teal']),BEDS.length);
+ const readyChart=overviewChart('Bed readiness','Current readiness snapshot across demo inventory.',readiness.map((x,i)=>[readinessLabels[i],wards.reduce((n,w)=>n+w[x],0),['teal','blue','gold','slate'][i]]),BEDS.length);
+ return '<section aria-label="Administrative operations charts" class="overview-charts">'+statusChart+wardChart+readyChart+'</section>';
+}
+function welcomePanel(){
+ return '<section class="ward-welcome"><div><span class="welcome-kicker">WARDLINE • ADMINISTRATION WORKSPACE</span><h2>Welcome to the<br><em>administrative desk.</em></h2><p>Explore sample patient records, appointment scheduling, room readiness and local administrative reports. No clinical or production use.</p><a href="#patients" class="welcome-link">Explore patient directory →</a></div><svg class="ward-art" viewBox="0 0 240 200" aria-hidden="true"><rect x="40" y="36" width="160" height="135" rx="16" fill="#254955" stroke="#9bb9aa" stroke-width="2"/><path d="M64 130h112M64 146h112" stroke="#b5cdbe" stroke-width="2"/><rect x="55" y="57" width="42" height="50" rx="5" fill="#315e66" stroke="#b5cdbe"/><path d="M76 67v26M63 80h26" stroke="#ead6a1" stroke-width="6" stroke-linecap="round"/><rect x="110" y="57" width="75" height="50" rx="5" fill="#315e66" stroke="#b5cdbe"/><path d="M119 81h13l6-9 9 17 7-8h20" fill="none" stroke="#ead6a1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 171h182" stroke="#9bb9aa" stroke-width="3" stroke-linecap="round"/></svg></section>';
+}
+function communityPanel(){
+ return '<section class="community-callout"><div><span class="welcome-kicker">OPEN SOURCE COMMUNITY</span><h2>Improve Wardline together.</h2><p>Suggest administrative workflows, usability improvements and contribution ideas.</p></div><a class="community-link" href="https://github.com/Vikram-Pagadala/hospital-management-system/discussions" target="_blank" rel="noopener noreferrer">Join GitHub Discussions ↗</a></section>';
+}
 function dashboard() {
   const m=metrics(state), todays=sortAppointments(state.appointments.filter(a=>a.date===today()));
   const occup=Math.round(100*m.occupied/m.beds);
-  return header('Overview','Operational snapshot · '+escape(longDate(today())),'newAppointment','New appointment')+workflowPanel()+
-  '<section class="grid4" aria-label="Operational metrics">'+metric('Demo patients',m.patients,'Fictional patient directory','users')+metric('Today’s visits',m.today,m.scheduled+' scheduled · '+m.checkedIn+' checked in','calendar')+metric('Completed today',m.completed,'Administrative visit status','check')+metric('Bed occupancy',occup+'%',m.occupied+' of '+m.beds+' beds assigned','bed')+'</section>'+
-  '<section class="split"><article class="panel"><div class="panel-header"><div><h2>Today’s schedule</h2><p>Appointments for '+escape(labelDate(today()))+'</p></div><a class="text-link" href="#appointments">View all →</a></div>'+appointmentsTable(todays,false)+'</article><div><article class="panel"><div class="panel-header"><div><h2>Ward occupancy</h2><p>Distribution by demo ward</p></div><a class="text-link" href="#beds">Details →</a></div><div class="panel-body">'+wardNames.map(wardProgress).join('')+'</div></article><article class="info-card" style="margin-top:17px"><small>LOCAL DEMO</small><h2>Manage appointments with confidence.</h2><p>Explore scheduling, patient management, and bed assignments with fictional records. No data is transmitted.</p><a href="#appointments">Review appointments →</a></article></div></section>'+
-  '<article class="panel"><div class="panel-header"><div><h2>Provider directory</h2><p>Fictional provider schedules by department</p></div></div><div class="panel-body ward-grid">'+PROVIDERS.map(p=>'<div class="provider-row"><span class="avatar">'+p.initials+'</span><div class="provider-text">'+p.name+'<small>'+p.department+'</small></div><span class="role-pill">'+state.appointments.filter(a=>a.providerId===p.id&&a.date===today()&&a.status!=='Cancelled').length+' visits</span></div>').join('')+'</div></article>';
+  return header('Overview','Operational snapshot · '+escape(longDate(today())),'newAppointment','New appointment')+welcomePanel()+
+  '<section class="grid4" aria-label="Operational metrics">'+metric('Demo patients',m.patients,'Sample patient directory','users')+metric('Today’s visits',m.today,m.scheduled+' scheduled · '+m.checkedIn+' checked in','calendar')+metric('Completed today',m.completed,'Administrative visit status','check')+metric('Bed occupancy',occup+'%',m.occupied+' of '+m.beds+' beds assigned','bed')+'</section>'+overviewCharts()+communityPanel()+workflowPanel()+
+  '<section class="split"><article class="panel"><div class="panel-header"><div><h2>Today’s schedule</h2><p>Appointments for '+escape(labelDate(today()))+'</p></div><a class="text-link" href="#appointments">View all →</a></div>'+appointmentsTable(todays,false)+'</article><div><article class="panel"><div class="panel-header"><div><h2>Ward occupancy</h2><p>Distribution by demo ward</p></div><a class="text-link" href="#beds">Details →</a></div><div class="panel-body">'+wardNames.map(wardProgress).join('')+'</div></article><article class="info-card" style="margin-top:17px"><small>LOCAL DEMO</small><h2>Manage appointments with confidence.</h2><p>Explore scheduling, patient management, and bed assignments with sample records. No data is transmitted.</p><a href="#appointments">Review appointments →</a></article></div></section>'+
+  '<article class="panel"><div class="panel-header"><div><h2>Provider directory</h2><p>Sample provider schedules by department</p></div></div><div class="panel-body ward-grid">'+PROVIDERS.map(p=>'<div class="provider-row"><span class="avatar">'+p.initials+'</span><div class="provider-text">'+p.name+'<small>'+p.department+'</small></div><span class="role-pill">'+state.appointments.filter(a=>a.providerId===p.id&&a.date===today()&&a.status!=='Cancelled').length+' visits</span></div>').join('')+'</div></article>';
 }
 function directoryRows() {
   const q=filters.query.trim().toLowerCase();
@@ -58,7 +76,7 @@ function directoryRows() {
     list.map(p=>'<tr><td class="td-name">'+escape(p.label)+'<small>'+escape(p.id)+'</small></td><td>'+escape(p.department)+'</td><td>'+state.appointments.filter(a=>a.patientId===p.id).length+'</td><td>'+escape(Object.keys(state.assignments).find(b=>state.assignments[b]===p.id)||'Not assigned')+'</td><td><div class="actions">'+rowAction('Edit','editPatient',p.id)+rowAction('Book','bookPatient',p.id)+rowAction('Delete','deletePatient',p.id,true)+'</div></td></tr>').join('')+'</tbody></table></div>';
 }
 function patientsView() {
-  return header('Patient directory','Manage fictional patient labels and administrative records.','newPatient','Add demo patient')+
+  return header('Patient directory','Manage sample patient labels and administrative records.','newPatient','Add demo patient')+
     '<article class="panel"><div class="panel-header"><div><h2>Directory</h2><p>'+state.patients.length+' synthetic patients</p></div></div><div class="toolbar"><label for="search">Search patients</label><input type="search" id="search" placeholder="Search ID, label or department" value="'+escape(filters.query)+'"></div><div id="results">'+directoryRows()+'</div></article>';
 }
 function appointmentsRows(){
@@ -73,7 +91,7 @@ function appointmentsView(){
 }
 function bedsView(){
   const m=metrics(state), totals=wardReport(state).reduce((a,b)=>({available:a.available+b.available,turnover:a.turnover+b.turnover,maintenance:a.maintenance+b.maintenance}),{available:0,turnover:0,maintenance:0});
-  return header('Bed management','Assign or release a fictional bed; release creates a turnover status.')+
+  return header('Bed management','Assign or release a demo bed; release creates a turnover status.')+
     '<section class="grid4" aria-label="Bed summary">'+metric('Total beds',m.beds,'Across three wards','bed')+metric('Occupied',m.occupied,'Current assignments','users')+metric('Available',totals.available,'Ready for demo assignment','check')+metric('Not ready',totals.turnover+totals.maintenance,totals.turnover+' turnover · '+totals.maintenance+' maintenance','bed')+'</section>'+
     '<section class="bed-area" style="margin-top:20px">'+wardNames.map(ward=>{
       const beds=BEDS.filter(b=>b.ward===ward);
@@ -135,7 +153,7 @@ function confirm(title, message, callback, button='Delete'){
 function patientEditor(id=null){
   const p=patient(id)||{label:'Demo Patient ',department:DEPARTMENTS[0]};
   modal(id?'Edit demo patient':'Add demo patient',
-    field('Fictional patient label','label',input('label','text',p.label,'maxlength="48"'),'Labels must begin with Demo Patient. Do not enter a real name.')+
+    field('Sample patient label','label',input('label','text',p.label,'maxlength="48"'),'Labels must begin with Demo Patient. Do not enter a real name.')+
     field('Administrative department','department',select('department',items(DEPARTMENTS),p.department)), data=>write(savePatient(state,data,id),id?'Demo patient updated.':'Demo patient added.'),id?'Save changes':'Add patient');
 }
 function appointmentEditor(id=null,pid=null){
@@ -162,14 +180,14 @@ function actions(target){
     case 'newAppointment':appointmentEditor();break;
     case 'editAppointment':appointmentEditor(id);break;
     case 'bookPatient':appointmentEditor(null,id);break;
-    case 'deletePatient':confirm('Delete demo patient','This removes the fictional patient only if no visits or bed assignments refer to it.',()=>write(deletePatient(state,id),'Demo patient deleted.'));break;
+    case 'deletePatient':confirm('Delete demo patient','This removes the sample patient only if no visits or bed assignments refer to it.',()=>write(deletePatient(state,id),'Demo patient deleted.'));break;
     case 'deleteAppointment':confirm('Delete appointment','This removes the demo appointment record from your local workspace.',()=>write(deleteAppointment(state,id),'Appointment deleted.'));break;
     case 'assignBed': {
       const free=state.patients.filter(p=>!Object.values(state.assignments).includes(p.id));
       modal('Assign bed '+id,field('Demo patient','patientId',select('patientId',[{value:'',label: free.length?'Choose patient':'No unassigned patients'},...free.map(p=>({value:p.id,label:p.label}))],'')),
         data=>write(assignBed(state,id,data.patientId),'Bed assignment saved.'),'Assign bed');break;
     }
-    case 'releaseBed':confirm('Release bed '+id,'This removes the administrative assignment and sets the fictional bed to Turnover. The demo patient remains in the directory.',()=>write(releaseBed(state,id),'Bed released; readiness is Turnover.'),'Release bed');break;
+    case 'releaseBed':confirm('Release bed '+id,'This removes the administrative assignment and sets the sample bed to Turnover. The demo patient remains in the directory.',()=>write(releaseBed(state,id),'Bed released; readiness is Turnover.'),'Release bed');break;
     case 'bedReadiness':modal('Bed readiness '+id,field('Administrative readiness','readiness',select('readiness',items(READINESS),bedStatus(state,id)),'Demo only. This does not establish real-world hygiene or safety.'),data=>write(setReadiness(state,id,data.readiness),'Readiness updated.'),'Update readiness');break;
     case 'clearHistory':filters.bedId='';filters.date='';render();break;
     case 'exportHistory':downloadCsv('wardline-bed-history.csv',toCsv(['Date','Time','Bed','Event'],filterBedLog(state,{bedId:filters.bedId,date:filters.date}).map(r=>[r.date,r.time,r.bedId,r.action])));break;
@@ -201,6 +219,6 @@ $('editor-form').addEventListener('submit',e=>{
 });
 $('close-dialog').addEventListener('click',()=> $('editor').close());
 $('cancel-editor').addEventListener('click',()=> $('editor').close());
-$('resetButton').addEventListener('click',()=>confirm('Reset demo data','This restores the original fictional sample dataset and removes all local demo changes.',()=>write(seed(),'Original demo data restored.'),'Reset demo'));
+$('resetButton').addEventListener('click',()=>confirm('Reset demo data','This restores the original sample dataset and removes all local demo changes.',()=>write(seed(),'Original demo data restored.'),'Reset demo'));
 window.addEventListener('hashchange',()=>{render();$('main').scrollIntoView({behavior:'instant',block:'start'});});
 render();
