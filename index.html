@@ -4,15 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#142e38">
-  <meta name="description" content="Wardline is an open-source hospital administration demo.">
+  <meta name="description" content="Wardline is an open-source hospital administration workspace.">
   <title>Wardline · Hospital Management System</title>
   <link rel="icon" type="image/svg+xml" href="./mark.svg">
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./app.js"></script>
+<script type="module" src="./workspace.js"></script>
 <script type="module" src="./tour.js"></script></head>
 <body>
+<section id="workspace-login" aria-labelledby="workspace-login-title" data-account="admin@wardline.com" data-overview="#dashboard" data-schedule="#appointments"><div class="workspace-welcome-grid"><div class="welcome-copy"><div class="welcome-brand"><img src="./mark.svg" alt="" width="48" height="48">Wardline</div><h1 id="workspace-login-title">Hospital operations, connected.</h1><p class="welcome-subtitle">One place to manage sample patient records, scheduled visits, wards, bed readiness and operational reports.</p><button type="button" class="workspace-book-link" id="workspace-book">Book an appointment →</button><ul class="welcome-features"><li><span>01</span><div><strong>Appointment scheduling</strong><small>Plan visits and manage check-in status.</small></div></li><li><span>02</span><div><strong>Patient directory</strong><small>Find administrative records and coordinate visits.</small></div></li><li><span>03</span><div><strong>Ward operations</strong><small>Track bed readiness and report assignments.</small></div></li></ul></div><section class="workspace-login-card" aria-labelledby="login-heading"><h2 id="login-heading">Sign in to Wardline</h2><p>Access your operations workspace.</p><form id="workspace-login-form"><label for="workspace-email">Email</label><input type="email" id="workspace-email" name="email" disabled autocomplete="off" placeholder="Admin@wardline.com" required><label for="workspace-password">Password</label><input type="password" id="workspace-password" name="password" disabled autocomplete="off" required><p class="workspace-login-error" id="workspace-login-error" role="alert" hidden></p><button type="submit" id="workspace-login-submit" disabled>Sign in →</button></form><noscript>JavaScript is required to open the sample workspace.</noscript><div class="workspace-account"><strong>Public workspace account</strong><code>Admin@wardline.com</code><code>Admin#3696</code></div><p class="workspace-safety">Public sample workspace. Do not enter real patient information or clinical details. No real appointments are submitted. This is local sample access, not secure authentication.</p><p class="workspace-safety"><a href="https://github.com/Vikram-Pagadala/hospital-management-system">Open source on GitHub ↗</a></p></section></div></section>
+
 <a class="skip" href="#main">Skip to main content</a>
-<div class="layout">
+<div class="layout" data-workspace hidden>
   <aside class="sidebar">
     <a class="brand" href="#dashboard"><span class="brand-mark"><img src="./mark.svg" alt="" width="40" height="40"></span><span>Wardline<small>ADMIN WORKSPACE</small></span></a>
     <p class="nav-label">WORKSPACE</p>
@@ -23,27 +26,27 @@
       <a href="#beds" data-view="beds"><svg viewBox="0 0 24 24"><path d="M3 18v3m18-3v3M3 8v10h18V9h-9v9M3 14h18"/><circle cx="8" cy="10" r="2"/></svg> Bed management</a>
       <a href="#operations" data-view="operations"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="7" cy="6" r="1"/></svg> Bed history</a>
       <a href="#reports" data-view="reports"><svg viewBox="0 0 24 24"><path d="M3 20h18M7 17v-6m5 6V5m5 12V8"/></svg> Reports &amp; exports</a>
-    </nav>
+    <a href="#locations" data-view="locations">Facility map</a></nav>
     <div class="sidebar-foot">
-      <span class="demo-tag"><span class="dot"></span> DEMO ENVIRONMENT</span>
+      <span class="demo-tag"><span class="dot"></span> SAMPLE WORKSPACE</span>
       <p>Sample records. Your changes stay in this browser.</p>
-      <button class="reset" id="resetButton"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 3 8M3 4v6h6"/></svg> Reset demo data</button>
+      <button class="reset" id="resetButton"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 3 8M3 4v6h6"/></svg> Reset sample data</button>
       <a href="https://github.com/Vikram-Pagadala/hospital-management-system" target="_blank" rel="noopener noreferrer">Source on GitHub ↗</a>
     </div>
   </aside>
-  <main id="main">
-    <header class="topbar"><span class="crumb">Hospital administration <b>/</b> <strong id="crumb">Overview</strong></span><button type="button" id="site-tour-open">Explore guide</button><span class="top-user"><span class="avatar">DA</span><span>Demo Admin<small>Local workspace</small></span></span></header>
+  <main id="main" tabindex="-1">
+    <header class="topbar"><span class="crumb">Hospital administration <b>/</b> <strong id="crumb">Overview</strong></span><button type="button" id="site-tour-open">Explore guide</button><span class="top-user"><span class="avatar">AD</span><span>Admin<small>Local workspace</small></span></span><button class="workspace-logout" id="workspace-logout" type="button">Sign out</button></header>
     <div class="page">
       <div id="notice" role="status" aria-live="polite" class="notice" hidden></div>
-      <div class="warning"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8v.1"/></svg><span><strong>Education demo only.</strong> Use sample labels. Never enter real patient information or clinical details.</span></div>
+      <div class="warning"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8v.1"/></svg><span><strong>Sample records.</strong> Never enter real patient information or clinical details.</span></div>
       <div id="content"></div>
-      <footer>Wardline • Open-source hospital administration demo • Not for clinical or production use.</footer>
+      <footer>Wardline • Open-source hospital administration workspace • Not for clinical or production use.</footer>
     </div>
   </main>
 </div>
 <dialog id="editor" aria-labelledby="editor-title">
   <form id="editor-form">
-    <div class="dialog-title"><div><p class="eyebrow">DEMO WORKSPACE</p><h2 id="editor-title"></h2></div><button class="icon-button" type="button" id="close-dialog" aria-label="Close dialog">×</button></div>
+    <div class="dialog-title"><div><p class="eyebrow">ADMIN WORKSPACE</p><h2 id="editor-title"></h2></div><button class="icon-button" type="button" id="close-dialog" aria-label="Close dialog">×</button></div>
     <div id="fields"></div>
     <p id="form-error" class="form-error" role="alert" hidden></p>
     <div class="dialog-footer"><button type="button" class="button secondary" id="cancel-editor">Cancel</button><button type="submit" class="button primary" id="submit-editor">Save</button></div>

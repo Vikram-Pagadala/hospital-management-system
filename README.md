@@ -2,9 +2,9 @@
 
 ![Wardline logo](logo.svg)
 
-A responsive, open-source **hospital administration demo** that runs on GitHub Pages. Wardline demonstrates operational workflows using a static HTML/CSS/JavaScript application, without a backend, account system or external dependencies.
+A responsive, open-source **hospital administration workspace** that runs on GitHub Pages. Wardline demonstrates operational workflows using a static HTML/CSS/JavaScript application, without a backend or external dependencies.
 
-> **Demo only.** Do not enter real patient information, clinical details, medical decisions or personal data. This is not a medical device, electronic health record, scheduling service for a real hospital, or production system.
+> **Sample records only.** Do not enter real patient information, clinical details, medical decisions or personal data. This is not a medical device, electronic health record, scheduling service for a real hospital, or production system.
 
 
 
@@ -33,7 +33,11 @@ Ten numbered controls on the overview launch working dialogs or grouped views.
 
 Supporting features include dashboard counts, current-day schedule, ward occupancy, provider summary, appointment deletion, duplicate assignment checks, confirmation dialogs and demo reset. Only demo administrative labels are accepted; no clinical care information is stored.
 
-### Start locally
+## Public workspace access
+
+Open the home page and use the public sample account `Admin@wardline.com` with password `Admin#3696`. The shared account is an interface preview, not server authentication or authorization. Do not enter personal records. Sign out to return to the home page. The booking shortcut opens the existing locally validated scheduling workflow after sign-in. The map is an illustrative floor plan with links to related workspace views, not a real venue. The dashboard and workflow steps use the existing sample-state metrics.
+
+## Start locally
 
 No application dependencies or package installation are required. To serve the ES modules over HTTP:
 

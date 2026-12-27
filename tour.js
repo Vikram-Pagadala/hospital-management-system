@@ -42,7 +42,7 @@ const config = {
       "Reports and local reset",
       "#reports",
       "#content .header",
-      "Choose a report date for provider appointment counts, view the current ward readiness snapshot and export either CSV. Use Reset demo data in the sidebar to restore samples. No medical capacity judgments are implied."
+      "Choose a report date for provider appointment counts, view the current ward readiness snapshot and export either CSV. Use Reset sample data in the sidebar to restore samples. No medical capacity judgments are implied."
     ]
   ]
 };
@@ -105,5 +105,6 @@ const config = {
   panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close();}});
   window.addEventListener('hashchange',()=>setTimeout(highlight,50));
   let dismissed=false;try{dismissed=localStorage.getItem(key)==='1';}catch{}
-  if(!dismissed)open(false);
+  if(!dismissed && document.getElementById('workspace-login')?.hidden !== false)open(false);
+  if(!dismissed && document.getElementById('workspace-login')?.hidden === false) window.addEventListener('workspace-opened',()=>{if(!active)open(true);},{once:true});
 })();
