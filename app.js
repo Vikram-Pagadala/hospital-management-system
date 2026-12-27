@@ -9,6 +9,7 @@ const icons = {
 };
 const storage = {getItem:k=>window.localStorage.getItem(k),setItem:(k,v)=>window.localStorage.setItem(k,v)};
 let state = loadState(storage), view = '', activeSubmit = null, filters = {query:'',date:'',status:'',bedId:''};
+window.workspaceSearchRecords=()=>[...state.patients.map(r=>({label:r.label+' · '+r.id,route:'#patients'})),...state.appointments.map(r=>({label:r.id+' · '+r.date+' '+r.time+' · '+r.kind,route:'#appointments'}))];
 const today=()=>localDate();
 const labelDate = d => new Date(d+'T00:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
 const longDate = d=>new Date(d+'T00:00:00').toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
@@ -45,6 +46,7 @@ function workflowPanel(){
 function overviewChart(title,caption,rows,max) {
   return '<article class="panel overview-chart"><div class="panel-header"><div><h2>'+escape(title)+'</h2><p>'+escape(caption)+'</p></div></div><div class="panel-body">'+rows.map(([label,value,color])=>'<div class="chart-row"><div class="chart-label"><span>'+escape(label)+'</span><strong>'+escape(value)+'</strong></div><div class="chart-track" aria-hidden="true"><span class="chart-fill '+escape(color)+'" style="width:'+(max?Math.min(100,Math.max(0,100*value/max)):0)+'%"></span></div></div>').join('')+'</div></article>';
 }
+function historyChart(records){return '<article class="panel apple-history"><div class="panel-header"><h2>Appointment trends</h2></div><div class="panel-body">'+Array.from({length:7},(_,i)=>{const d=new Date(today()+'T12:00:00');d.setDate(d.getDate()-6+i);const key=localDate(d);return '<div class="chart-row"><span>'+key+'</span><strong>'+records.filter(r=>r.date===key).length+'</strong></div>'}).join('')+'</div></article>';}
 function overviewCharts(){
  const visits=state.appointments.filter(a=>a.date===today()),wards=wardReport(state);
  const readiness=['available','occupied','turnover','maintenance'];
@@ -63,8 +65,9 @@ function communityPanel(){
 function dashboard() {
   const m=metrics(state), todays=sortAppointments(state.appointments.filter(a=>a.date===today()));
   const occup=Math.round(100*m.occupied/m.beds);
-  return header('Overview','Operational snapshot · '+escape(longDate(today())),'newAppointment','New appointment')+welcomePanel()+
-  '<section class="grid4" aria-label="Operational metrics">'+metric('Patients',m.patients,'Sample patient directory','users')+metric('Today’s visits',m.today,m.scheduled+' scheduled · '+m.checkedIn+' checked in','calendar')+metric('Completed today',m.completed,'Administrative visit status','check')+metric('Bed occupancy',occup+'%',m.occupied+' of '+m.beds+' beds assigned','bed')+'</section>'+overviewCharts()+operationsFlow()+workflowPanel()+communityPanel()+
+  const previous=new Date(today()+'T12:00:00');previous.setDate(previous.getDate()-1);const prior=localDate(previous);const previousCount=state.appointments.filter(a=>a.date===prior).length;
+  return header('Overview','Operational snapshot · '+escape(longDate(today())),'newAppointment','New appointment')+
+  '<section class="grid4" aria-label="Operational metrics">'+metric('Patients',m.patients,'Sample patient directory','users')+metric('Today’s visits',m.today,m.scheduled+' scheduled · '+m.checkedIn+' checked in · '+previousCount+' yesterday','calendar')+metric('Completed today',m.completed,'Administrative visit status','check')+metric('Bed occupancy',occup+'%',m.occupied+' of '+m.beds+' beds assigned','bed')+'</section>'+historyChart(state.appointments)+overviewCharts()+welcomePanel()+operationsFlow()+workflowPanel()+communityPanel()+
   '<section class="split"><article class="panel"><div class="panel-header"><div><h2>Today’s schedule</h2><p>Appointments for '+escape(labelDate(today()))+'</p></div><a class="text-link" href="#appointments">View all →</a></div>'+appointmentsTable(todays,false)+'</article><div><article class="panel"><div class="panel-header"><div><h2>Ward occupancy</h2><p>Distribution by ward</p></div><a class="text-link" href="#beds">Details →</a></div><div class="panel-body">'+wardNames.map(wardProgress).join('')+'</div></article><article class="info-card" style="margin-top:17px"><small>APPOINTMENT DESK</small><h2>Manage appointments with confidence.</h2><p>Explore scheduling, patient management, and bed assignments with sample records. No data is transmitted.</p><a href="#appointments">Review appointments →</a></article></div></section>'+
   '<article class="panel"><div class="panel-header"><div><h2>Provider directory</h2><p>Sample provider schedules by department</p></div></div><div class="panel-body ward-grid">'+PROVIDERS.map(p=>'<div class="provider-row"><span class="avatar">'+p.initials+'</span><div class="provider-text">'+p.name+'<small>'+p.department+'</small></div><span class="role-pill">'+state.appointments.filter(a=>a.providerId===p.id&&a.date===today()&&a.status!=='Cancelled').length+' visits</span></div>').join('')+'</div></article>';
 }
