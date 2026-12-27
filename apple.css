@@ -82,3 +82,5 @@ html body.workspace-locked :is(.apple-bottom,.apple-tabs,.apple-tabbar,.apple-ba
 .guide-arrow{position:fixed;z-index:10009;pointer-events:none;background:#0071e3;color:white;border-radius:7px;font-size:11px;font-weight:800;padding:6px 8px;white-space:nowrap;line-height:15px;box-shadow:0 2px 8px #0004}
 body.guide-active #content{padding-bottom:240px}
 @media(max-width:767px){.guide-panel{inset:auto 7px 74px 7px!important;width:auto!important;max-height:min(244px,38dvh)!important;padding:10px!important;border-radius:14px!important}.guide-panel.guide-panel-top{inset:70px 7px auto 7px!important}.guide-panel h2{font-size:16px}.guide-panel p{font-size:12px}.guide-actions{gap:4px}.guide-actions button{flex:1;padding:6px;font-size:11px}.guide-head button{min-height:32px;min-width:44px}.guide-active .apple-bottom{z-index:12}}
+
+[data-theme=dark] .metric-icon{color:#1D1D1F!important}

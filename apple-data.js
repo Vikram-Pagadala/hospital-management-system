@@ -41,7 +41,7 @@ function mark(n,i){const text=activeRows[i].join(': ');n.setAttribute('tabindex'
 card.prepend(svg);card.append(desc);
 const controls=el('div');controls.className='apple-chart-tools';
 controls.append(btn('CSV',()=>download('chart.csv',new Blob([csv([['Label','Value'],...activeRows])],{type:'text/csv'}))),btn('PNG',()=>{const image=new Image(),u=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'}));image.onload=()=>{const canvas=el('canvas');canvas.width=720;canvas.height=310;const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,720,310);ctx.drawImage(image,0,0,720,310);URL.revokeObjectURL(u);canvas.toBlob(b=>{if(b)download('chart.png',b)})};image.src=u}));
-const routes=document.querySelector('.sidebar')?['#appointments','#beds','#beds']:['#classes','#members','#bookings','#classes'];const route=el('a','View records');route.href=routes[index%routes.length];controls.append(route);card.append(controls);
+const route=el('a','View records');route.href=document.querySelector('.sidebar')?(/bed|ward/i.test(title)?'#beds':'#appointments'):(/membership/i.test(title)?'#members':/reservation/i.test(title)?'#bookings':'#classes');controls.append(route);card.append(controls);
 }
 function widgets(){const cards=[...content.querySelectorAll('.overview-charts,.insights,.apple-history')].flatMap(n=>n.matches('.apple-history')?[n]:[...n.children]);if(!cards.length||content.querySelector('.apple-widget-settings'))return;
 let saved={};try{saved=JSON.parse(localStorage.getItem(key)||'{}')}catch{};let hidden=new Set(saved.hidden||[]),order=saved.order||[];
