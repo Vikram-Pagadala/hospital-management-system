@@ -1,44 +1,32 @@
-const {test}=require('node:test');
-const assert=require('node:assert/strict');
-const vm=require('node:vm');
-const fs=require('node:fs');
-const path=require('node:path');
-const code=fs.readFileSync(path.join(__dirname,'tour.js'),'utf8');
-function harness(initialStore={},hash=''){
- const nodes=new Map(),storage=new Map(Object.entries(initialStore)),windows={},document={};
- class MockNode {
-  constructor(id){this.id=id;this.hidden=false;this.disabled=false;this.textContent='';this.attrs={};this.listeners={};this.children=new Set();this.isConnected=true;
-   this.classList={values:new Set(),add(x){this.values.add(x)},remove(x){this.values.delete(x)}};
-  }
-  set innerHTML(html){for(const x of html.matchAll(/id="([^"]+)"/g)){const n=new MockNode(x[1]);nodes.set(x[1],n);this.children.add(n);}}
-  setAttribute(k,v){this.attrs[k]=v}
-  addEventListener(k,f){this.listeners[k]=f}
-  click(){this.listeners.click?.({})}
-  focus(){document.activeElement=this}
-  contains(el){return this.children.has(el)||this===el}
-  append(node){nodes.set(node.id,node)}
-  scrollIntoView(){this.scrolled=true}
+const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const html=fs.readFileSync('index.html','utf8'),source=fs.readFileSync('tour.js','utf8').replace(/^export /gm,'');
+function harness({seen=false,login=false,missing=false,deny=false}={}){
+ const nodes=new Map(),storage=new Map(seen?[['wardline-tour-dismissed-v2','1']]:[]),event={},events=[],targetSelectors=[];
+ const doc={}; class E{
+  constructor(id=''){this.id=id;this.hidden=false;this.disabled=false;this.style={};this.attrs={};this.events={};this.isConnected=true;this.classList={set:new Set(),add(x){this.set.add(x)},remove(x){this.set.delete(x)},toggle(x,on){if(on)this.set.add(x);else this.set.delete(x)}}}
+  setAttribute(k,v){this.attrs[k]=v}removeAttribute(k){delete this.attrs[k]}addEventListener(k,f){(this.events[k]??=[]).push(f)}click(){for(const f of this.events.click||[])f({preventDefault(){}})}focus(){doc.activeElement=this}contains(n){return n===this||n?.id.startsWith('site-tour-')}append(n){this.child=n}getClientRects(){return [1]}closest(){return null}scrollIntoView(){this.scrolled=true}getBoundingClientRect(){return {top:300,bottom:350,left:100,right:300}}
  }
- const body=new MockNode('body'),opener=new MockNode('site-tour-open');nodes.set(opener.id,opener);
- document.body=body;document.activeElement=body;document.createElement=()=>new MockNode('');document.getElementById=id=>nodes.get(id);
- document.querySelector=()=>{if(!nodes.has('target'))nodes.set('target',new MockNode('target'));return nodes.get('target')};
- const ctx={document,location:{hash},window:{addEventListener:(k,f)=>windows[k]=f},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},setTimeout:f=>f()};
- vm.runInNewContext(code,ctx);
- return {nodes,storage,ctx};
+ for(const m of html.matchAll(/id="([^"]+)"/g))nodes.set(m[1],new E(m[1]));
+ nodes.get('site-tour-panel').hidden=true;nodes.get('workspace-login').hidden=!login;doc.body=new E('body');doc.activeElement=doc.body;doc.createElement=()=>new E();doc.getElementById=id=>nodes.get(id);const target=new E('target');target.click=()=>{throw Error('Guide must never auto-click controls')};doc.querySelectorAll=s=>{targetSelectors.push(s);return missing?[]:[target]};doc.querySelector=()=>null;doc.addEventListener=(k,f)=>event[k]=f;
+ const browser={location:{hash:''},innerHeight:800,innerWidth:390,addEventListener:(k,f)=>event[k]=f,setTimeout:f=>{f();return 1},clearTimeout(){}};
+ const ctx={document:doc,window:browser,localStorage:{getItem:k=>{if(deny)throw Error('blocked');return storage.get(k)},setItem:(k,v)=>{if(deny)throw Error('blocked');storage.set(k,v)}}};
+ vm.runInNewContext(source+';this.guideSteps=STEPS;',ctx);return {nodes,storage,browser,target,doc,event,targetSelectors,steps:ctx.guideSteps};
 }
-test('first visit opens walkthrough; next, back, skip and reopen work',()=>{
- const {nodes,storage,ctx}=harness({workspace:'unchanged'});
- const get=id=>nodes.get('site-tour-'+id);
- assert.equal(get('panel').hidden,false);assert.match(get('progress').textContent,/STEP 1 OF/);assert.equal(get('prev').disabled,true);assert.equal(get('open').attrs['aria-expanded'],'true');
- get('next').click();assert.match(get('progress').textContent,/STEP 2 OF/);assert.ok(ctx.location.hash);assert.equal(nodes.get('target').scrolled,true);
- get('prev').click();assert.match(get('progress').textContent,/STEP 1 OF/);
- get('skip').click();assert.equal(get('panel').hidden,true);assert.equal(get('open').attrs['aria-expanded'],'false');
- assert.equal(storage.get('workspace'),'unchanged');assert.equal([...storage].filter(([k,v])=>k.endsWith('-tour-dismissed-v1')&&v==='1').length,1);
- get('open').click();assert.equal(get('panel').hidden,false);get('close').click();assert.equal(get('panel').hidden,true);
+test('first-visit guide follows real routes, outlines and locates exact controls without automatic clicks',()=>{
+ const h=harness();const $=id=>h.nodes.get('site-tour-'+id);
+ assert.equal(h.nodes.get('site-tour-panel').hidden,false);assert.equal(h.browser.location.hash,h.steps[0].route);assert.equal(h.targetSelectors.at(-1),h.steps[0].selector);assert.ok(h.target.classList.set.has('guide-spotlight'));assert.equal(h.target.scrolled,true);
+ $('next').click();assert.equal(h.browser.location.hash,h.steps[1].route);assert.equal(h.targetSelectors.at(-1),'.apple-quick-theme');$('prev').click();assert.equal(h.browser.location.hash,h.steps[0].route);$('locate').click();assert.equal(h.doc.activeElement,h.target);
+ $('skip').click();assert.equal(h.nodes.get('site-tour-panel').hidden,true);assert.equal(h.target.classList.set.has('guide-spotlight'),false);assert.equal(h.storage.get('wardline-tour-dismissed-v2'),'1');
+ $('open').click();for(let i=0;i<h.steps.length;i++)$('next').click();assert.equal(h.nodes.get('site-tour-panel').hidden,true);
 });
-test('dismissal prevents automatic opening, manual reopen and finish still work',()=>{
- let first=harness();first.nodes.get('site-tour-close').click();const second=harness(Object.fromEntries(first.storage));
- const get=id=>second.nodes.get('site-tour-'+id);assert.equal(get('panel').hidden,true);
- get('open').click();assert.equal(get('panel').hidden,false);
- let count=0;while(!get('panel').hidden&&count++<20)get('next').click();assert.ok(count<20);assert.equal(get('panel').hidden,true);
+test('dismissed guide remains hidden, replay works, login defers first visit, missing controls do not mislead',()=>{
+ let h=harness({seen:true});assert.ok(h.nodes.get('site-tour-panel').hidden);h.nodes.get('site-tour-open').click();assert.equal(h.nodes.get('site-tour-panel').hidden,false);
+ h=harness({login:true});assert.ok(h.nodes.get('site-tour-panel').hidden);h.event['workspace-opened']();assert.equal(h.nodes.get('site-tour-panel').hidden,false);
+ h=harness({missing:true,deny:true});assert.equal(h.nodes.get('site-tour-locate').disabled,true);assert.match(h.nodes.get('site-tour-status').textContent,/not available/);h.nodes.get('site-tour-skip').click();assert.ok(h.nodes.get('site-tour-panel').hidden);
+});
+test('guide is nonmodal and selector inventory targets concrete app/shell controls',()=>{
+ assert.match(html,/tour.js\?v=20261227-guide2/);assert.match(html,/<section[^>]*id="site-tour-panel"/);assert.doesNotMatch(source,/\.showModal\(|target\.click\(/);
+ const app=fs.readFileSync('app.js','utf8'),shell=fs.readFileSync('apple-shell.js','utf8');const h=harness({seen:true});
+ for(const s of h.steps){assert.match(s.route,/^#/);assert.ok(s.control&&s.body);const candidate=s.selector.match(/data-action="([^"]+)"/)?.[1]||s.selector.match(/^#(.+)$/)?.[1];if(candidate)assert.ok(app.includes(candidate),s.selector);else if(s.selector.includes('apple-quick-theme'))assert.ok(shell.includes('apple-quick-theme'));else assert.ok(app.includes('location-plan-grid'));}
+ const css=fs.readFileSync('apple.css','utf8');assert.match(css,/\.guide-spotlight\{outline:4px/);assert.match(css,/\.guide-panel\[hidden\]/);
 });

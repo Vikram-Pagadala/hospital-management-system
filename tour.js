@@ -1,110 +1,137 @@
-// Project-specific walkthrough; navigation only.
-const config = {
-  "brand": "Wardline",
-  "steps": [
-    [
-      "Welcome to Wardline",
-      "#dashboard",
-      "#content .header",
-      "Review operational metrics and ten administrative workflows. This educational workspace uses sample records only; never enter real patient information or clinical details. The tour does not modify records."
-    ],
-    [
-      "Patient directory",
-      "#patients",
-      "#content .header",
-      "Add a Demo Patient label and choose a department. Search, edit, or delete an unused sample record. Existing appointments and bed assignments can prevent deletion."
-    ],
-    [
-      "Appointment scheduling",
-      "#appointments",
-      "#content .header",
-      "Select a sample patient, provider, date and slot. Review the schedule, filter visits and check for conflicts before saving."
-    ],
-    [
-      "Appointment status",
-      "#appointments",
-      "#content .toolbar",
-      "Use the status and date filters. Open an appointment’s Edit action to reschedule, check in, complete or cancel the administrative visit."
-    ],
-    [
-      "Bed management and readiness",
-      "#beds",
-      "#content .header",
-      "Review assigned and available beds. Assign a ready bed to a sample patient; releasing one sets it to Turnover. Use Readiness to update turnover or maintenance state. These are not clinical decisions."
-    ],
-    [
-      "Bed event history",
-      "#operations",
-      "#content .header",
-      "Filter by bed or date to inspect assignment, release and readiness events. Export the matching administrative CSV if useful."
-    ],
-    [
-      "Reports and local reset",
-      "#reports",
-      "#content .header",
-      "Choose a report date for provider appointment counts, view the current ward readiness snapshot and export either CSV. Use Reset sample data in the sidebar to restore samples. No medical capacity judgments are implied."
-    ]
-  ]
-};
+const STEPS = [
+  {
+    "title": "Create an appointment",
+    "route": "#dashboard",
+    "selector": "[data-action=\"newAppointment\"]",
+    "control": "New appointment",
+    "body": "Click New appointment to open the scheduling form. The guide does not save anything."
+  },
+  {
+    "title": "Choose appearance",
+    "route": "#dashboard",
+    "selector": ".apple-quick-theme",
+    "control": "Light / Dark",
+    "body": "Click the appearance button to switch light or dark. System mode is in Admin settings."
+  },
+  {
+    "title": "Register a sample patient",
+    "route": "#patients",
+    "selector": "[data-action=\"newPatient\"]",
+    "control": "Add patient",
+    "body": "Click Add patient. Use a sample label beginning Demo Patient and select a department."
+  },
+  {
+    "title": "Find a patient",
+    "route": "#patients",
+    "selector": "#search",
+    "control": "Search patients",
+    "body": "Click Search patients and enter a sample ID, label or department."
+  },
+  {
+    "title": "Book a visit",
+    "route": "#appointments",
+    "selector": "[data-action=\"newAppointment\"]",
+    "control": "New appointment",
+    "body": "Click New appointment; choose a sample patient, provider and open slot. Nothing is submitted by this tour."
+  },
+  {
+    "title": "Filter appointment status",
+    "route": "#appointments",
+    "selector": "#status-filter",
+    "control": "Status filter",
+    "body": "Click the Status dropdown to filter scheduled, checked-in, completed or cancelled visits."
+  },
+  {
+    "title": "Prepare a sample bed",
+    "route": "#beds",
+    "selector": "[data-action=\"bedReadiness\"]",
+    "control": "Readiness button",
+    "body": "Click Readiness on the highlighted bed to open its status editor; any change requires your explicit save."
+  },
+  {
+    "title": "Find bed events",
+    "route": "#operations",
+    "selector": "#bed-filter",
+    "control": "Bed filter",
+    "body": "Click Bed and pick a sample bed, or All beds, to inspect its events."
+  },
+  {
+    "title": "Filter reports",
+    "route": "#reports",
+    "selector": "#report-date",
+    "control": "Report date",
+    "body": "Click Report date to choose a day and see that day’s provider visits."
+  },
+  {
+    "title": "Export a report",
+    "route": "#reports",
+    "selector": "[data-action=\"exportProviders\"]",
+    "control": "Export CSV",
+    "body": "Click Export CSV to download the displayed synthetic provider summary."
+  },
+  {
+    "title": "Explore the facility map",
+    "route": "#locations",
+    "selector": ".location-plan-grid a[href=\"#patients\"]",
+    "control": "Reception",
+    "body": "Click Reception to open the patient directory. This is an illustrative map only."
+  }
+];
+const GUIDE_KEY="wardline-tour-dismissed-v2";
+const IDs={"panel": "site-tour-panel", "opener": "site-tour-open", "progress": "site-tour-progress", "heading": "site-tour-heading", "text": "site-tour-text", "status": "site-tour-status", "back": "site-tour-prev", "next": "site-tour-next", "close": "site-tour-close", "skip": "site-tour-skip", "locate": "site-tour-locate"};
 
-(() => {
-  'use strict';
-  const key = config.brand.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-tour-dismissed-v1';
-  let step = 0, active = false, priorFocus = null, target = null;
-  const el = id => document.getElementById(id);
-  const panel = document.createElement('section');
-  panel.className = 'site-tour'; panel.id = 'site-tour-panel'; panel.hidden = true;
-  panel.setAttribute('role', 'region'); panel.setAttribute('aria-labelledby', 'site-tour-heading');
-  panel.innerHTML = '<div class="site-tour-top"><span id="site-tour-progress"></span><button type="button" id="site-tour-close" class="site-tour-close" aria-label="Close walkthrough">×</button></div><h2 tabindex="-1" id="site-tour-heading"></h2><p id="site-tour-text" aria-live="polite"></p><div class="site-tour-actions"><button type="button" id="site-tour-skip">Skip tour</button><button type="button" id="site-tour-prev">Back</button><button type="button" class="site-tour-primary" id="site-tour-next">Next</button></div>';
-  document.body.append(panel);
-  const opener=el('site-tour-open');
-  opener.setAttribute('aria-controls', panel.id); opener.setAttribute('aria-expanded', 'false');
-  function highlight() {
-    if(target)target.classList.remove('site-tour-target');
-    target=null;
-    if(!active)return;
-    const current=config.steps[step];
-    if(location.hash!==current[1] && !(step===0&&!location.hash))return;
-    target=document.querySelector(current[2]);
-    if(target)target.classList.add('site-tour-target');
-  }
-  function navigate() {
-    const current=config.steps[step];
-    if(location.hash!==current[1])location.hash=current[1];
-    // Allow the page’s own route handler to render the destination first.
-    setTimeout(()=>{if(!active||config.steps[step]!==current)return;highlight();target?.scrollIntoView({block:'start',behavior:'auto'});},50);
-  }
-  function showStep(move) {
-    const current=config.steps[step];
-    el('site-tour-progress').textContent='EXPLORE · STEP '+(step+1)+' OF '+config.steps.length;
-    el('site-tour-heading').textContent=current[0];
-    el('site-tour-text').textContent=current[3];
-    el('site-tour-prev').disabled=step===0;
-    el('site-tour-next').textContent=step===config.steps.length-1?'Finish':'Next →';
-    if(move)navigate();else highlight();
-    el('site-tour-heading').focus({preventScroll:true});
-  }
-  function open(move=false) {
-    if(active)return;
-    priorFocus=document.activeElement;step=0;active=true;panel.hidden=false;
-    document.body.classList.add('site-tour-active');opener.setAttribute('aria-expanded','true');
-    showStep(move);
-  }
-  function close() {
-    if(!active)return;
-    const hadFocus=panel.contains(document.activeElement);
-    active=false;panel.hidden=true;document.body.classList.remove('site-tour-active');opener.setAttribute('aria-expanded','false');
-    if(target)target.classList.remove('site-tour-target');
-    try{localStorage.setItem(key,'1');}catch{}
-    if(hadFocus){const destination=priorFocus?.isConnected&&priorFocus!==document.body?priorFocus:opener;destination.focus({preventScroll:true});}
-  }
-  opener.addEventListener('click',()=>{if(active)close();else open(true);});
-  el('site-tour-close').addEventListener('click',close);el('site-tour-skip').addEventListener('click',close);
-  el('site-tour-prev').addEventListener('click',()=>{if(step>0){step--;showStep(true);}});
-  el('site-tour-next').addEventListener('click',()=>{if(step===config.steps.length-1)close();else{step++;showStep(true);}});
-  panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close();}});
-  window.addEventListener('hashchange',()=>setTimeout(highlight,50));
-  let dismissed=false;try{dismissed=localStorage.getItem(key)==='1';}catch{}
-  if(!dismissed && document.getElementById('workspace-login')?.hidden !== false)open(false);
-  if(!dismissed && document.getElementById('workspace-login')?.hidden === false) window.addEventListener('workspace-opened',()=>{if(!active)open(true);},{once:true});
-})();
+function initGuide(doc, store, steps, ids, key, mark, browser=globalThis) {
+ const by=id=>doc.getElementById(ids[id]||id);
+ const panel=by('panel'),opener=by('opener'); if(!panel||!opener)return null;
+ let index=0,active=false,target=null,prior=null,timer=0,serial=0;const arrow=doc.createElement('div');arrow.className='guide-arrow';arrow.textContent='▼ CLICK HERE';arrow.setAttribute('aria-hidden','true');arrow.hidden=true;doc.body.append(arrow);
+ const locate=by('locate'), status=by('status'), heading=by('heading');
+ function seen(){try{store?.setItem(key,mark)}catch{}}
+ function clear(){arrow.hidden=true;if(target){target.classList.remove('guide-spotlight');target.removeAttribute('data-guide-hint');target=null}panel.classList.remove('guide-panel-top')}
+ function visible(node){return !!node && !node.disabled && !node.closest?.('[hidden]') && (typeof node.getClientRects!=='function'||node.getClientRects().length>0)}
+ function point(move=false){
+   if(!active)return;clear();const step=steps[index];const candidates=[...doc.querySelectorAll(step.selector)];
+   target=candidates.find(visible)||null;
+   locate.disabled=!target;
+   status.textContent=target?'↓ Find the blue outlined control: '+step.control:'Control not available in this state. Continue or go back.';
+   if(!target)return;
+   target.classList.add('guide-spotlight');target.setAttribute('data-guide-hint','← CLICK HERE');
+   if(move)target.scrollIntoView({block:'center',inline:'nearest',behavior:'auto'});
+   positionArrow();
+ }
+ function positionArrow(){if(!active||!target)return;const r=target.getBoundingClientRect?.();if(!r)return;
+   const viewportH=browser.innerHeight||900,viewportW=browser.innerWidth||1200;
+   panel.classList.toggle('guide-panel-top',r.top>viewportH/2);
+   arrow.hidden=r.bottom<0||r.top>viewportH||r.right<0||r.left>viewportW;
+   arrow.style.left=Math.max(4,Math.min(viewportW-136,r.left))+'px';arrow.style.top=Math.max(4,r.top-31)+'px';
+ }
+ function schedule(move){const token=++serial;browser.clearTimeout?.(timer);timer=browser.setTimeout(()=>{if(active&&serial===token)point(move)},60)}
+ function render(){
+   const step=steps[index];clear();
+   by('progress').textContent='Step '+(index+1)+' of '+steps.length;heading.textContent=step.title;by('text').textContent=step.body;
+   by('back').disabled=index===0;by('next').textContent=index===steps.length-1?'Finish':'Next →';
+   if(ids.meter)by('meter').style.width=100*(index+1)/steps.length+'%';
+   if(browser.location?.hash!==step.route)browser.location.hash=step.route;
+   locate.disabled=true;status.textContent='Opening '+step.control+'…';schedule(true);
+   heading.focus({preventScroll:true});
+ }
+ function open(){if(active)return;prior=doc.activeElement||opener;active=true;index=0;panel.hidden=false;opener.setAttribute('aria-controls',panel.id);opener.setAttribute('aria-expanded','true');doc.body.classList.add('guide-active');render()}
+ function close(){if(!active)return;active=false;serial++;browser.clearTimeout?.(timer);clear();panel.hidden=true;opener.setAttribute('aria-expanded','false');doc.body.classList.remove('guide-active');seen();if(panel.contains(doc.activeElement))(prior?.isConnected?prior:opener).focus({preventScroll:true})}
+ opener.addEventListener('click',()=>active?close():open());
+ by('close').addEventListener('click',close);by('skip').addEventListener('click',close);by('back').addEventListener('click',()=>{if(index>0){index--;render()}});
+ by('next').addEventListener('click',()=>{if(index===steps.length-1)close();else{index++;render()}});
+ locate.addEventListener('click',()=>{if(browser.location.hash!==steps[index].route){browser.location.hash=steps[index].route;schedule(true);return}point(true);target?.focus({preventScroll:true})});
+ doc.addEventListener?.('keydown',e=>{if(active&&e.key==='Escape'&&!doc.querySelector('dialog[open]')){e.preventDefault();close()}});
+ browser.addEventListener('hashchange',()=>{if(!active)return;if(browser.location.hash===steps[index].route)schedule(true);else{clear();status.textContent='This step uses '+steps[index].route.slice(1)+'. Select Show control to return.';locate.disabled=false}});
+ 
+ browser.addEventListener('resize',()=>{if(active)schedule(false)});browser.addEventListener('scroll',positionArrow,{passive:true,capture:true});
+ // Retarget after app replaces dynamic content; observe only content children, never attributes.
+ if(browser.MutationObserver){const content=doc.getElementById('content');if(content)new browser.MutationObserver(()=>{if(active&&browser.location.hash===steps[index].route)schedule(false)}).observe(content,{childList:true,subtree:true})}
+ const login=by('workspace-login'),signout=by('workspace-logout');signout?.addEventListener('click',close);
+ opener.setAttribute('aria-expanded','false');let dismissed=false;try{dismissed=store?.getItem(key)===mark}catch{}
+ if(!dismissed && login?.hidden!==false)open();
+ if(!dismissed && login?.hidden===false)browser.addEventListener('workspace-opened',open,{once:true});
+ return {open,close,point};
+}
+
+function initWalkthrough(doc=document,store=null,browser=window){return initGuide(doc,store,STEPS,IDs,GUIDE_KEY,"1",browser)}
+if(typeof document!=="undefined"){let store;try{store=localStorage}catch{}initWalkthrough(document,store??null,window)}
