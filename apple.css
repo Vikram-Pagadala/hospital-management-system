@@ -66,3 +66,6 @@ html body [hidden]{display:none!important}
 .dashboard-hero h2,.dashboard-hero h2 em{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif!important;font-style:normal}
 
 html body.workspace-locked :is(.apple-bottom,.apple-tabs,.apple-tabbar,.apple-bar),html body[data-workspace-locked] :is(.apple-bottom,.apple-tabs,.apple-tabbar,.apple-bar),html body[data-access="locked"] :is(.apple-bottom,.apple-tabs,.apple-tabbar,.apple-bar){display:none!important}
+
+.apple-quick-theme{min-height:44px!important;min-width:76px;padding:8px 11px!important;border:1px solid var(--apple-border,#d8d8df)!important;border-radius:10px!important;white-space:nowrap;font-weight:600;flex:0 0 auto!important}
+.apple-quick-theme:focus-visible{outline:3px solid var(--apple-accent,#0071e3)!important;outline-offset:2px}
