@@ -93,3 +93,7 @@ Fork the repository, run the tests, and suggest or implement a self-contained fe
 - Automated browser keyboard-navigation and mobile-layout tests.
 
 MIT licensed. See [LICENSE](LICENSE).
+
+## Communication drafts / WhatsApp
+
+Choose **WhatsApp drafts** near the top of the local workspace. The page suggests a generic message purpose based on the current workflow. Select a template, review, then choose **Open WhatsApp** to open the unedited template in WhatsApp and select a recipient yourself. Edit and copy a draft locally; edited drafts never enter the WhatsApp URL. No recipient is preset. Messages are not sent automatically, no API or webhook is used, and no record is accessed by the draft feature. Never enter personal, medical, employee, student, financial, account, or other sensitive information. The chosen fixed template is handed to WhatsApp only on your explicit click.
