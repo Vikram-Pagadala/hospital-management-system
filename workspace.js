@@ -19,7 +19,7 @@ function update() {
 }
 form.addEventListener('submit', event => {
   event.preventDefault();
-  if (email.value.trim().toLowerCase() !== root.dataset.account || password.value !== 'Admin#3696') {
+  if (email.value.trim().toLowerCase() !== root.dataset.account || password.value !== 'Admin#9999') {
     error.textContent = 'Use the public workspace account shown below.';
     error.hidden = false;
     return;

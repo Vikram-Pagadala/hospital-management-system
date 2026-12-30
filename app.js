@@ -139,6 +139,7 @@ function write(next, message){
   state=next; const saved=persist(state,storage);render();
   $('notice').textContent=message+(saved?'':' Local storage is unavailable; changes persist only until you reload.');
   $('notice').hidden=false;
+  globalThis.PortfolioMotion?.feedback($('notice'),saved?'success':'info');
 }
 function option(value, label, selected){ return '<option value="'+escape(value)+'"'+(value===selected?' selected':'')+'>'+escape(label)+'</option>'; }
 function field(label,name,input,helper=''){
@@ -176,6 +177,7 @@ function downloadCsv(filename,contents){
   const url=URL.createObjectURL(new Blob([contents],{type:'text/csv;charset=utf-8'}));
   const link=document.createElement('a');link.href=url;link.download=filename;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
   $('notice').textContent='CSV export prepared from synthetic records.';$('notice').hidden=false;
+  globalThis.PortfolioMotion?.feedback($('notice'),saved?'success':'info');
 }
 function actions(target){
   const id=target.dataset.id;

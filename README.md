@@ -35,7 +35,7 @@ Supporting features include dashboard counts, current-day schedule, ward occupan
 
 ## Public workspace access
 
-Open the home page and use the public sample account `Admin@wardline.com` with password `Admin#3696`. The shared account is an interface preview, not server authentication or authorization. Do not enter personal records. Sign out to return to the home page. The booking shortcut opens the existing locally validated scheduling workflow after sign-in. The map is an illustrative floor plan with links to related workspace views, not a real venue. The dashboard and workflow steps use the existing sample-state metrics.
+Open the home page and use the public sample account `admin@wardline.com` with password `Admin#9999`. The shared account is an interface preview, not server authentication or authorization. Do not enter personal records. Sign out to return to the home page. The booking shortcut opens the existing locally validated scheduling workflow after sign-in. The map is an illustrative floor plan with links to related workspace views, not a real venue. The dashboard and workflow steps use the existing sample-state metrics.
 
 ## Start locally
 
@@ -108,3 +108,8 @@ Open the sample workspace and choose **Staff & payroll** near the top of the wor
 4. **Payroll:** choose a date range and calculate illustrative gross pay from scheduled minutes and the current sample hourly rate, rounded per employee. This is not attendance verification, statutory payroll, a payslip, a shared HR database, or an actual payment.
 
 The workforce area is browser-local and separate from other record models, including existing staff or payroll records. Use fictional labels and amounts; do not enter real employee information. Reset only workforce sample records from the staff workspace. For a dedicated payroll workflow, explore [PayLedger](https://vikram-pagadala.github.io/payroll-management-system/). Send feature ideas through this project's GitHub Discussions.
+
+
+## Interaction and accessibility
+
+Short press feedback, disclosure transitions and success/error feedback use one motion language in light and dark mode. Successful record changes use a small check reveal; informational and failed actions remain distinct. Reduced-motion preferences disable these effects. Native scrolling and keyboard workflows are preserved. No new library or backend is required.
