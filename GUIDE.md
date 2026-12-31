@@ -49,7 +49,7 @@ Choose **WhatsApp drafts** near the top of the local workspace. The page suggest
 
 Open the sample workspace and choose **Staff & payroll** near the top of the workspace.
 
-1. **Employees:** add or edit sample staff labels, roles, and hourly rates (integer paise).
+1. **Employees:** add or edit sample staff labels, roles, and hourly rates (INR, integer paise; 100 paise = ₹1).
 2. **Leave:** request inclusive dates, then approve or decline. Resolve conflicting shifts before approval.
 3. **Shifts:** select an employee, date and same-day start/end; overlapping shifts and approved leave are rejected.
 4. **Payroll:** choose a date range and calculate illustrative gross pay from scheduled minutes and the current sample hourly rate, rounded per employee. This is not attendance verification, statutory payroll, a payslip, a shared HR database, or an actual payment.
