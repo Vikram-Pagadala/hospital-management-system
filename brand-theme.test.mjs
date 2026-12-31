@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+const css=fs.readFileSync(new URL('./dentora-design.css',import.meta.url),'utf8'),html=fs.readFileSync(new URL('./index.html',import.meta.url),'utf8');
+function tokens(rule){return Object.fromEntries([...rule.matchAll(/--([\w-]+):#([0-9a-f]{3,6})(?=[;}])/gi)].map(([,k,v])=>[k,v.length===3?[...v].map(x=>x+x).join(''):v]));}
+function luminance(c){const v=[0,2,4].map(i=>parseInt(c.slice(i,i+2),16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return v[0]*.2126+v[1]*.7152+v[2]*.0722;}
+function contrast(a,b){const v=[luminance(a),luminance(b)].sort((x,y)=>x-y);return (v[1]+.05)/(v[0]+.05)}
+test('brand stylesheet linked and primary UI text meets AA contrast in both themes',()=>{assert.match(html,/dentora-design\.css\?v=/);const light=tokens(css.match(/^:root\{[^}]+}/)[0]),dark={...light,...tokens(css.match(/:root\[data-theme=dark\]\{[^}]+}/)[0])};for(const t of [light,dark]){for(const [a,b] of [['apple-ink','apple-surface'],['apple-muted','apple-surface'],['apple-accent','apple-surface'],['apple-accent','brand-on-accent'],['brand-light-text','brand-gradient']])assert.ok(contrast(t[a],t[b])>=4.5,a+' on '+b);}});
