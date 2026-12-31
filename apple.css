@@ -113,3 +113,20 @@ body.guide-active #content{padding-bottom:240px}
 .ward-welcome .welcome-link{background:#fff!important;color:#0d544b!important;border-color:transparent!important}
 @media(max-width:1023px){.workspace-utilities{padding-inline:17px}}
 @media(max-width:767px){.workspace-utilities{padding-inline:12px}}
+
+/* Text plus semantic color; status chips are not progress bars. */
+:root{--status-good-bg:#e2f3e9;--status-good-fg:#165135;--status-info-bg:#e7eefb;--status-info-fg:#24477a;--status-warn-bg:#fff3d4;--status-warn-fg:#6c4900;--status-bad-bg:#fce8e5;--status-bad-fg:#872d23}
+:root[data-theme=dark]{--status-good-bg:#193e31;--status-good-fg:#b4efcc;--status-info-bg:#203858;--status-info-fg:#bfdcff;--status-warn-bg:#433517;--status-warn-fg:#ffe092;--status-bad-bg:#492927;--status-bad-fg:#ffc2bb}
+
+.role-pill{font-size:12px;line-height:1.35;max-width:100%;white-space:normal;overflow-wrap:anywhere;min-width:0;border:0;box-shadow:none;align-items:center;justify-content:center;padding:5px 9px;text-align:center}
+.flow-steps li{min-width:0;display:flex}
+.flow-steps a{flex:1;min-width:0;height:auto;align-items:center;line-height:1.35;overflow-wrap:break-word}
+.flow-steps a span{flex:0 0 24px;width:24px;height:24px;margin:0;align-self:center}
+.workflow{min-width:0;max-width:100%;overflow-wrap:anywhere;line-height:1.35}
+.wf-dialog .wf-tabs button{white-space:normal;overflow-wrap:anywhere;min-width:0;line-height:1.35;padding:9px 7px}
+.role-pill.pill-Completed{background:var(--status-good-bg)!important;color:var(--status-good-fg)!important}
+.role-pill.pill-Scheduled,.role-pill.pill-Occupied,.role-pill.pill-Assigned{background:var(--status-info-bg)!important;color:var(--status-info-fg)!important}
+.role-pill.pill-Checked-in,.role-pill.pill-Turnover,.role-pill.pill-Released{background:var(--status-warn-bg)!important;color:var(--status-warn-fg)!important}
+.role-pill.pill-Cancelled,.role-pill.pill-Maintenance{background:var(--status-bad-bg)!important;color:var(--status-bad-fg)!important}
+
+.workflow span{background:var(--status-good-bg);color:var(--status-good-fg);flex-shrink:0}
