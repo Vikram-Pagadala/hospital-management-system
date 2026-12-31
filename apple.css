@@ -89,3 +89,27 @@ body.guide-active #content{padding-bottom:240px}
 #workspace-login-form{gap:8px}#workspace-login-submit{width:100%;min-height:48px;margin:4px 0 0}.workspace-account{display:grid;gap:6px;border:1px solid var(--apple-border);border-radius:14px;background:var(--apple-surface);padding:14px;min-width:0;margin-top:14px}.workspace-account strong{font-size:14px;margin:0;font-weight:750}.workspace-account code{display:block;overflow-wrap:anywhere;color:var(--apple-muted);font-size:13px;margin:0}.workspace-account button{display:block;width:100%;min-height:44px;margin-top:6px;padding:9px 12px;border:1px solid var(--apple-border);background:transparent;color:var(--apple-ink);border-radius:9px;font:inherit;font-size:14px;font-weight:650;cursor:pointer}.workspace-account button:focus-visible{outline:2px solid var(--apple-accent);outline-offset:2px}.workspace-account button:hover{border-color:var(--apple-accent)}
 
 .workspace-password-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}.workspace-password-row input{min-width:0;margin:0!important}.workspace-password-row button{min-height:48px;min-width:44px;border:1px solid var(--apple-border);background:var(--apple-surface);color:var(--apple-ink);border-radius:8px;font:inherit;font-size:13px;font-weight:650;padding:8px 10px;white-space:nowrap;cursor:pointer}.workspace-password-row button:focus-visible{outline:2px solid var(--apple-accent);outline-offset:2px}
+
+/* Dentora-inspired visual refinement: align utilities, soften decorative edges,
+   keep controls and keyboard focus boundaries. */
+:root{--polish-edge:color-mix(in srgb,var(--apple-border) 48%,var(--apple-surface));--polish-shadow:0 8px 25px #0000000a}
+:root[data-theme=dark]{--polish-shadow:0 8px 25px #00000030}
+.workspace-utilities{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch;margin:18px auto 0;max-width:1750px}
+.workspace-utilities>.wa-drafts-card,.workspace-utilities>.wf-mount{min-width:0;margin:0!important;align-content:center;box-shadow:var(--polish-shadow);border-color:var(--polish-edge)!important}
+.panel,.metric,.stat,.insight-card,.flow-card,.location-plan,.class-card,.plan-card,.bed,.info-card,.community-callout{border-color:var(--polish-edge)!important;box-shadow:var(--polish-shadow)}
+.guide-panel{border:1px solid var(--apple-border)!important}
+.guide-head button{min-height:44px!important}
+.apple-widget-settings{border-color:var(--polish-edge)!important;box-shadow:none}
+.panel-header,.panel-title,.actions,.toolbar,.filterbar,.apple-chart-tools,.apple-table-tools,.dialog-actions,.guide-actions{flex-wrap:wrap;min-width:0}
+.apple-table-tools input{min-width:0!important;max-width:100%}
+.table-wrap{min-width:0;max-width:100%}
+@media(max-width:1100px){.workspace-utilities{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:767px){.workspace-utilities{margin-top:12px}}
+
+.workspace-utilities{padding-inline:32px}
+.ward-welcome{background:linear-gradient(122deg,#173c46,#116d64)!important;border-color:transparent!important;color:#fff!important;padding:clamp(20px,3vw,36px)!important;border-radius:22px;box-shadow:none}
+.ward-welcome h2,.ward-welcome em,.ward-welcome .welcome-kicker{color:#fff!important;font-family:inherit;font-style:normal}
+.ward-welcome p{color:#e2f0ed!important}
+.ward-welcome .welcome-link{background:#fff!important;color:#0d544b!important;border-color:transparent!important}
+@media(max-width:1023px){.workspace-utilities{padding-inline:17px}}
+@media(max-width:767px){.workspace-utilities{padding-inline:12px}}
