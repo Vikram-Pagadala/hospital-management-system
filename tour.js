@@ -59,8 +59,8 @@ const STEPS = [
     "title": "Filter reports",
     "route": "#reports",
     "selector": "#report-date",
-    "control": "Report date",
-    "body": "Click Report date to choose a day and see that day’s provider visits."
+    "control": "From date",
+    "body": "Choose From and To to see inclusive provider visit counts. Reset range returns to today."
   },
   {
     "title": "Export a report",

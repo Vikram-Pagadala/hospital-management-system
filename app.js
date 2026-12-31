@@ -1,4 +1,5 @@
-import {PROVIDERS, DEPARTMENTS, BEDS, KINDS, STATUSES, timeSlots, localDate, seed, loadState, persist, savePatient, deletePatient, saveAppointment, deleteAppointment, assignBed, releaseBed, metrics, READINESS, bedStatus, setReadiness, wardReport, providerReport, filterBedLog, toCsv} from './model.js';
+import {validRange,periodLabel,printReport} from './report-tools.mjs?v=20270104-reports';
+import {PROVIDERS, DEPARTMENTS, BEDS, KINDS, STATUSES, timeSlots, localDate, seed, loadState, persist, savePatient, deletePatient, saveAppointment, deleteAppointment, assignBed, releaseBed, metrics, READINESS, bedStatus, setReadiness, wardReport, providerReport, filterBedLog, toCsv} from './model.js?v=20270104-reports';
 const $ = id => document.getElementById(id);
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icons = {
@@ -114,15 +115,19 @@ function operationsView(){
     '<article class="panel"><div class="panel-header"><div><h2>Bed event log</h2><p>Assignments, releases and readiness changes in recorded order</p></div><button class="button secondary" data-action="exportHistory">Export matching CSV</button></div><div class="toolbar"><label for="bed-filter">Bed</label><select id="bed-filter">'+option('','All beds',filters.bedId)+BEDS.map(b=>option(b.id,b.id,filters.bedId)).join('')+'</select><label for="history-date">Date</label><input type="date" id="history-date" value="'+escape(filters.date)+'"><button class="button secondary" data-action="clearHistory">Clear history filters</button></div><div id="history-results">'+bedHistoryRows()+'</div></article>';
 }
 function reportTable(headers,rows){
-  return '<div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable report or records"><table><thead><tr>'+headers.map(h=>'<th scope="col">'+escape(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+escape(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+  return '<div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable report or records"><table><thead><tr>'+headers.map(h=>'<th scope="col">'+escape(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((v,i)=>'<td data-column="'+escape(headers[i])+'">'+escape(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 }
-let reportDate=localDate();
+let reportDate=localDate(), reportEnd=reportDate;
 const wardHeaders=['Ward','Total','Occupied','Available','Turnover','Maintenance'];
 const providerHeaders=['Provider','Department','Scheduled','Checked in','Completed','Cancelled','Non-cancelled'];
+function providerResults(){
+ const rows=providerReport(state,reportDate,reportEnd),count=rows.reduce((a,r)=>a+r.scheduled+r.checkedIn+r.completed+r.cancelled,0),total=k=>rows.reduce((a,r)=>a+r[k],0);
+ return '<p class="report-period">Period: '+escape(periodLabel(reportDate,reportEnd))+' (inclusive)</p><div class="report-summary">'+[['Visits',count],['Completed',total('completed')],['Checked in',total('checkedIn')],['Cancelled',total('cancelled')]].map(([label,n])=>'<div>'+label+'<strong>'+n+'</strong></div>').join('')+'</div>'+(count?reportTable(providerHeaders,rows.map(Object.values)):'<p class="empty">No visits match this date range. Choose another range.</p>');
+}
 function reportsView(){
-  return header('Reports &amp; exports','Current bed readiness and date-based appointment counts. No clinical data.')+
-    '<article class="panel"><div class="panel-header"><div><h2>Provider visit report</h2><p>Counts by selected date; not a measurement of staffing or care capacity.</p></div><button class="button secondary" data-action="exportProviders">Export CSV</button></div><div class="toolbar"><label for="report-date">Report date</label><input id="report-date" type="date" required value="'+escape(reportDate)+'"></div><div id="provider-report">'+reportTable(providerHeaders,providerReport(state,reportDate).map(Object.values))+'</div></article>'+
-    '<article class="panel" style="margin-top:17px"><div class="panel-header"><div><h2>Current ward readiness</h2><p>Snapshot now, independent of appointment report date.</p></div><button class="button secondary" data-action="exportWards">Export CSV</button></div>'+reportTable(wardHeaders,wardReport(state).map(Object.values))+'</article>';
+ return header('Reports &amp; exports','Current bed readiness and date-based appointment counts. No clinical data.')+
+ '<article class="panel"><div class="panel-header"><div><h2>Provider visit report</h2><p>Counts by selected dates; not a measurement of staffing or care capacity.</p></div><div class="report-tools"><button class="button secondary" data-action="exportProviders">Export CSV</button><button class="button secondary" data-action="printProviders">Print / Save as PDF</button></div></div><div class="toolbar report-tools"><label for="report-date">From</label><input id="report-date" type="date" required value="'+escape(reportDate)+'"><label for="report-end">To</label><input id="report-end" type="date" required value="'+escape(reportEnd)+'"><button class="button secondary" data-action="resetReport">Reset range</button></div><div id="provider-report" aria-live="polite">'+providerResults()+'</div></article>'+
+ '<article class="panel" style="margin-top:17px"><div class="panel-header"><div><h2>Current ward readiness</h2><p>Snapshot now, independent of appointment report dates.</p></div><div class="report-tools"><button class="button secondary" data-action="exportWards">Export CSV</button><button class="button secondary" data-action="printWards">Print / Save as PDF</button></div></div><div id="ward-report"><p class="report-period">Current snapshot · '+escape(localDate())+'</p>'+reportTable(wardHeaders,wardReport(state).map(Object.values))+'</div></article>';
 }
 function operationsFlow(){return "<section class=\"flow-card\"><h2>Operations workflow</h2><p>Navigate the end-to-end workflow using the available records and tools.</p><ol class=\"flow-steps\"><li><a href=\"#patients\"><span>1</span>Register</a></li><li><a href=\"#appointments\"><span>2</span>Schedule</a></li><li><a href=\"#appointments\"><span>3</span>Check in</a></li><li><a href=\"#beds\"><span>4</span>Manage bed</a></li><li><a href=\"#reports\"><span>5</span>Report</a></li></ol></section>";}
 function locationView(){return header("Hospital floor plan","Illustrative facility layout \u2014 not a real hospital address or clinical navigation guide.")+"<article class=\"location-plan\"><div class=\"location-plan-grid\"><a href=\"#patients\">Reception<span>Open workspace \u2192</span></a><a href=\"#appointments\">Consultation rooms<span>Open workspace \u2192</span></a><a href=\"#beds\">Ward A / B<span>Open workspace \u2192</span></a><div class=\"map-hall\">Central corridor</div><a href=\"#operations\">Readiness desk<span>Open workspace \u2192</span></a><a href=\"#reports\">Administration<span>Open workspace \u2192</span></a><a href=\"#dashboard\">Main entrance<span>Open workspace \u2192</span></a></div><p class=\"map-caption\">Illustrative facility layout \u2014 not a real hospital address or clinical navigation guide.</p></article><div class=\"flow-card\"><h2>Ready to schedule?</h2><p>Book a local sample record from the scheduling workspace. No request reaches a real facility.</p><a class=\"button primary\" href=\"#appointments\">Book an appointment \u2192</a></div>";}
@@ -177,7 +182,7 @@ function downloadCsv(filename,contents){
   const url=URL.createObjectURL(new Blob([contents],{type:'text/csv;charset=utf-8'}));
   const link=document.createElement('a');link.href=url;link.download=filename;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
   $('notice').textContent='CSV export prepared from synthetic records.';$('notice').hidden=false;
-  globalThis.PortfolioMotion?.feedback($('notice'),saved?'success':'info');
+  globalThis.PortfolioMotion?.feedback($('notice'),'success');
 }
 function actions(target){
   const id=target.dataset.id;
@@ -198,7 +203,10 @@ function actions(target){
     case 'bedReadiness':modal('Bed readiness '+id,field('Administrative readiness','readiness',select('readiness',items(READINESS),bedStatus(state,id)),'This does not establish real-world hygiene or safety.'),data=>write(setReadiness(state,id,data.readiness),'Readiness updated.'),'Update readiness');break;
     case 'clearHistory':filters.bedId='';filters.date='';render();break;
     case 'exportHistory':downloadCsv('wardline-bed-history.csv',toCsv(['Date','Time','Bed','Event'],filterBedLog(state,{bedId:filters.bedId,date:filters.date}).map(r=>[r.date,r.time,r.bedId,r.action])));break;
-    case 'exportProviders':downloadCsv('wardline-provider-visits-'+reportDate+'.csv',toCsv(['Date',...providerHeaders],providerReport(state,reportDate).map(r=>[reportDate,...Object.values(r)])));break;
+    case 'exportProviders':{const single=reportDate===reportEnd,range=single?[reportDate]:[reportDate,reportEnd];downloadCsv('wardline-provider-visits-'+reportDate+'.csv',toCsv([...(single?['Date']:['From','To']),...providerHeaders],providerReport(state,reportDate,reportEnd).map(r=>[...range,...Object.values(r)])));break;}
+    case 'printProviders':printReport('Wardline · Provider visit report',$('provider-report'));break;
+    case 'printWards':printReport('Wardline · Current ward readiness',$('ward-report'));break;
+    case 'resetReport':reportDate=reportEnd=localDate();render();break;
     case 'exportWards':downloadCsv('wardline-ward-readiness.csv',toCsv(wardHeaders,wardReport(state).map(Object.values)));break;
   }
 }
@@ -215,9 +223,10 @@ $('content').addEventListener('change',e=>{
   if(e.target.id==='status-filter'){filters.status=e.target.value;$('results').innerHTML=appointmentsRows();}
   if(e.target.id==='bed-filter'){filters.bedId=e.target.value;$('history-results').innerHTML=bedHistoryRows();}
   if(e.target.id==='history-date'){filters.date=e.target.value;$('history-results').innerHTML=bedHistoryRows();}
-  if(e.target.id==='report-date'){
-    try{const report=providerReport(state,e.target.value);reportDate=e.target.value;$('provider-report').innerHTML=reportTable(providerHeaders,report.map(Object.values));}
-    catch(error){e.target.value=reportDate;$('notice').textContent=error.message;$('notice').hidden=false;}
+  if(e.target.id==='report-date'||e.target.id==='report-end'){
+    const from=$('report-date').value,to=$('report-end').value;
+    try{validRange(from,to);if(!from||!to)throw Error('Choose both report dates.');reportDate=from;reportEnd=to;$('provider-report').innerHTML=providerResults();}
+    catch(error){$('report-date').value=reportDate;$('report-end').value=reportEnd;$('notice').textContent=error.message;$('notice').hidden=false;}
   }
 });
 $('editor-form').addEventListener('submit',e=>{

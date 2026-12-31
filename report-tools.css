@@ -1,0 +1,22 @@
+/* Report-only print surface; interactive shell stays out of paper/PDF. */
+#report-print-root{display:none}
+.report-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.report-tools label{min-width:0}.report-tools input{max-width:100%;min-width:0;min-height:44px}
+.report-tools button{min-height:44px}
+.report-period{overflow-wrap:anywhere;font-weight:650}
+.report-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:8px;margin:12px 0}
+.report-summary div{padding:12px;border-radius:10px;background:var(--apple-subtle,var(--tint,#eef2f4));color:var(--apple-ink,var(--text,#1d1d1f));min-width:0;overflow-wrap:anywhere}
+.report-summary strong{display:block;font-size:1.25rem}.report-error{font-weight:650;color:var(--apple-ink,var(--text,#1d1d1f));padding:12px}
+@media(max-width:767px){.report-tools{flex-direction:column;align-items:stretch}.report-tools label,.report-tools input,.report-tools button{width:100%}.report-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{
+ body:has(#report-print-root)>:not(#report-print-root){display:none!important}
+ html:has(#report-print-root),body:has(#report-print-root){background:#fff!important;color:#000!important;overflow:visible!important;display:block!important;margin:0!important;padding:0!important}
+ #report-print-root{display:block!important;background:#fff!important;color:#000!important;font:12pt/1.4 Arial,sans-serif;padding:0;max-width:none!important;width:auto!important}
+ #report-print-root *{color:#000!important;background:#fff!important;box-shadow:none!important;text-shadow:none!important;position:static!important;overflow:visible!important;clip-path:none!important}
+ #report-print-root h1{font-size:21pt}#report-print-root h2{font-size:15pt}#report-print-root .table-wrap{width:100%!important;max-width:none!important}
+ #report-print-root table{display:table!important;width:100%!important;table-layout:auto!important;min-width:0!important;border-collapse:collapse!important}
+ #report-print-root thead{display:table-header-group!important;width:auto!important;height:auto!important}
+ #report-print-root tbody{display:table-row-group!important}#report-print-root tr{display:table-row!important;break-inside:avoid}#report-print-root th,#report-print-root td{display:table-cell!important;border-bottom:1px solid #bbb!important;text-align:left;padding:6px!important;white-space:normal!important}
+ #report-print-root td:before{content:none!important}#report-print-root .report-summary,#report-print-root .report-stats{display:block!important;break-inside:avoid}
+ #report-print-root button,#report-print-root input,#report-print-root select,#report-print-root .apple-table-tools,#report-print-root .apple-table-pages{display:none!important}
+}

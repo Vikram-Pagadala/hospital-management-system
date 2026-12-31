@@ -160,10 +160,10 @@ export function wardReport(state) {
     return {ward,total:beds.length,occupied:count('Occupied'),available:count('Available'),turnover:count('Turnover'),maintenance:count('Maintenance')};
   });
 }
-export function providerReport(state,date) {
-  requireValue(validDate(date),'Choose a valid report date.');
+export function providerReport(state,date,end=date) {
+  requireValue(validDate(date)&&validDate(end)&&date<=end,'Choose a valid report date range.');
   return PROVIDERS.map(p=>{
-    const visits=state.appointments.filter(a=>a.providerId===p.id&&a.date===date);
+    const visits=state.appointments.filter(a=>a.providerId===p.id&&a.date>=date&&a.date<=end);
     const count=status=>visits.filter(a=>a.status===status).length;
     return {provider:p.name,department:p.department,scheduled:count('Scheduled'),checkedIn:count('Checked in'),completed:count('Completed'),cancelled:count('Cancelled'),booked:visits.filter(a=>a.status!=='Cancelled').length};
   });
