@@ -62,3 +62,10 @@ html[data-theme] body .wa-drafts-icon{color:var(--brand-on-accent)}
 @media(min-width:768px) and (max-width:1023px){.workspace-welcome-grid{max-width:1000px;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}.welcome-copy,.workspace-login-card{padding:27px}.welcome-copy h1{font-size:clamp(1.9rem,4vw,2.6rem)}.panel-header,.panel-title{padding:17px}.metric,.stat{padding:18px}}
 @media(max-width:767px){#workspace-login{min-height:auto;align-items:start;padding:68px 12px 20px}.workspace-welcome-grid{grid-template-columns:minmax(0,1fr);gap:0;max-width:620px;border-radius:20px}.welcome-copy{padding:22px;border-radius:20px 20px 0 0}.welcome-copy h1{font-size:2.05rem;margin-bottom:10px}.welcome-brand{margin-bottom:18px}.welcome-copy .welcome-subtitle{font-size:.88rem;margin-bottom:15px}.welcome-features{display:none}.workspace-login-card{border-radius:0 0 20px 20px;padding:24px}.workspace-login-card h2{font-size:1.6rem}.header h1{font-size:1.85rem}.apple-top,.topbar{padding:9px 10px;gap:6px}.apple-controls{gap:5px}.metric,.stat{padding:17px}.panel-header,.panel-title{padding:15px}.panel-header h2,.panel-title h2{font-size:1.15rem}.ward-welcome,.dashboard-hero{padding:24px!important}.ward-welcome h2,.dashboard-hero h1{font-size:2rem}.table-wrap td{padding:9px 6px}.workspace-utilities{gap:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Keep branded status and utility icons legible on both light and dark surfaces. */
+html[data-theme] body .wa-drafts-icon{background:var(--apple-accent)!important;color:var(--brand-on-accent)!important}
+.demo-banner span{background:var(--apple-ink)!important;color:var(--apple-surface)!important;border-radius:6px}
+.sidebar nav a svg,.sidebar nav a[aria-current=page] svg{stroke:currentColor!important}
+.apple-svg-chart [stroke="#0071E3"]{stroke:var(--apple-accent)!important}
+.apple-svg-chart [fill="#0071E3"]{fill:var(--apple-accent)!important}
