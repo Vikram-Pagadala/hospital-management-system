@@ -90,3 +90,12 @@ test('actual app routes render workflow dashboard and linked floor plan', async(
    assert.match(el('content').innerHTML,/data-action="new(Appointment|Booking)"/);
  }finally{delete globalThis.document;delete globalThis.location;delete globalThis.window}
 });
+
+
+test('shared account card fills masked login fields but does not submit',()=>{
+ const h=harness();const fill=h.el('workspace-account-fill');assert.equal(fill.disabled,false);assert.match(html,/Open sample workspace →<\/button>/);assert.match(html,/<div class="workspace-account"><strong>Shared sample account<\/strong><code>[^<]+<\/code><code>Admin#9999<\/code><button type="button" id="workspace-account-fill" disabled>Fill account details<\/button>/);
+ h.el('workspace-login-error').hidden=false;fill.listeners.click();assert.equal(h.el('workspace-email').value,h.account);assert.equal(h.el('workspace-password').value,'Admin#9999');assert.equal(h.el('workspace-login-error').hidden,true);assert.equal(h.el('workspace-login').hidden,false);assert.equal(h.events.length,0);assert.ok(h.app.every(n=>n.hidden));
+});
+
+
+test('password visibility is accessible and resets to masked after successful access',()=>{const h=harness();const toggle=h.el('workspace-password-toggle'),password=h.el('workspace-password');assert.equal(toggle.disabled,false);assert.match(html,/id="workspace-password-toggle" aria-controls="workspace-password" aria-pressed="false"/);toggle.listeners.click();assert.equal(password.type,'text');assert.equal(toggle.attrs['aria-pressed'],'true');assert.equal(toggle.textContent,'Hide password');toggle.listeners.click();assert.equal(password.type,'password');assert.equal(toggle.attrs['aria-pressed'],'false');toggle.listeners.click();h.el('workspace-account-fill').listeners.click();h.el('workspace-login-form').listeners.submit({preventDefault(){}});assert.equal(password.type,'password');assert.equal(toggle.textContent,'Show password');assert.equal(h.el('workspace-login').hidden,true)});

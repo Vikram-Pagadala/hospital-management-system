@@ -39,7 +39,7 @@ The workspace runs locally in the browser using sample records. It is an educati
 
 ## Home, scheduling and facility map
 
-Use the published sample account displayed on the home page to sign in. Select **Book an appointment** to navigate to the scheduling workflow after sign-in. Complete a local booking using sample labels only; no request is sent. The map links to related operations views using an illustrative facility plan. Select **Sign out** to return to the home page; records remain local to this browser.
+On the home page choose **Fill account details** in the Shared sample account card, then **Open sample workspace** to enter. Select **Book an appointment** to navigate to the scheduling workflow after sign-in. Complete a local booking using sample labels only; no request is sent. The map links to related operations views using an illustrative facility plan. Select **Sign out** to return to the home page; records remain local to this browser.
 
 ## Communication drafts / WhatsApp
 

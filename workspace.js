@@ -8,6 +8,22 @@ const password = document.getElementById('workspace-password');
 email.disabled = false;
 password.disabled = false;
 document.getElementById('workspace-login-submit').disabled = false;
+const passwordToggle = document.getElementById('workspace-password-toggle');
+passwordToggle.disabled = false;
+function setPasswordShown(shown) {
+  password.type = shown ? 'text' : 'password';
+  passwordToggle.setAttribute('aria-pressed', String(shown));
+  passwordToggle.textContent = shown ? 'Hide password' : 'Show password';
+}
+passwordToggle.addEventListener('click', () => setPasswordShown(password.type !== 'text'));
+const fillAccount = document.getElementById('workspace-account-fill');
+fillAccount.disabled = false;
+fillAccount.addEventListener('click', () => {
+  email.value = root.dataset.account;
+  password.value = 'Admin#9999';
+  error.hidden = true;
+  password.focus();
+});
 const key = root.dataset.account + '-public-workspace-v1';
 let signedIn = false;
 try { signedIn = sessionStorage.getItem(key) === '1'; } catch {}
@@ -26,6 +42,7 @@ form.addEventListener('submit', event => {
   }
   error.hidden = true;
   password.value = '';
+  setPasswordShown(false);
   signedIn = true;
   try { sessionStorage.setItem(key, '1'); } catch {}
   update();
@@ -47,6 +64,7 @@ document.getElementById('workspace-logout').addEventListener('click', () => {
   try { sessionStorage.removeItem(key); } catch {}
   location.hash = root.dataset.overview;
   form.reset();
+  setPasswordShown(false);
   error.hidden = true;
   update();
   email.focus();
